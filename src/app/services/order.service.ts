@@ -28,8 +28,17 @@ const merchantTransitions: Record<OrderStatus, OrderStatus[]> = {
 export class OrderService {
   private readonly orders = collection(db, 'orders');
 
-  customerOrders(ownerUid: string): Observable<Order[]> {
-    const ordersQuery = query(this.orders, where('ownerUid', '==', ownerUid), orderBy('createdAt', 'desc'));
+  // Sin estado devuelve todos los pedidos del cliente. Con estado agrega un where;
+  // esa consulta usa el indice compuesto ownerUid + status + createdAt.
+  customerOrders(ownerUid: string, status: OrderStatus | null = null): Observable<Order[]> {
+    const ordersQuery = status
+      ? query(
+          this.orders,
+          where('ownerUid', '==', ownerUid),
+          where('status', '==', status),
+          orderBy('createdAt', 'desc'),
+        )
+      : query(this.orders, where('ownerUid', '==', ownerUid), orderBy('createdAt', 'desc'));
     return this.observeOrders(ordersQuery);
   }
 

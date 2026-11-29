@@ -149,6 +149,43 @@ describe('OrderService: consultas de pedidos', () => {
     });
   });
 
+  describe('customerOrders con filtro de estado (HU-15)', () => {
+    it('agrega where por status cuando se elige un estado', () => {
+      service.customerOrders('uid-1', 'preparing').subscribe();
+
+      expect(firebase.query).toHaveBeenCalledWith(
+        firebase.ordersCollection,
+        { type: 'where', field: 'ownerUid', op: '==', value: 'uid-1' },
+        { type: 'where', field: 'status', op: '==', value: 'preparing' },
+        { type: 'orderBy', field: 'createdAt', direction: 'desc' },
+      );
+    });
+
+    it('no filtra por status cuando el filtro es null (Todos)', () => {
+      service.customerOrders('uid-1', null).subscribe();
+
+      expect(firebase.where).toHaveBeenCalledTimes(1);
+      expect(firebase.where).not.toHaveBeenCalledWith('status', '==', expect.anything());
+    });
+
+    it('usa los mismos campos que el indice ownerUid + status + createdAt', () => {
+      service.customerOrders('uid-1', 'delivered').subscribe();
+
+      // Si la consulta cambia de campos u orden, Firestore pedira otro indice compuesto.
+      expect(firebase.where.mock.calls.map(([field]) => field)).toEqual(['ownerUid', 'status']);
+      expect(firebase.orderBy).toHaveBeenCalledWith('createdAt', 'desc');
+    });
+
+    it('emite solo lo que Firestore devuelve para ese estado', () => {
+      const received: Order[][] = [];
+      service.customerOrders('uid-1', 'cancelled').subscribe((orders) => received.push(orders));
+
+      emit(listSnapshot([{ id: 'pedido-3', data: { ...storedOrder, status: 'cancelled' } }]));
+
+      expect(received).toEqual([[{ id: 'pedido-3', ...storedOrder, status: 'cancelled' }]]);
+    });
+  });
+
   describe('orderById (detalle del pedido)', () => {
     it('escucha el documento orders/{id}', () => {
       service.orderById('pedido-1').subscribe();

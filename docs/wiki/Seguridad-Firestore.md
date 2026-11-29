@@ -164,4 +164,4 @@ La O10 se verifico con la prueba automatica "el comerciante avanza pending -> pr
 
 ## Indice requerido
 
-La lista del cliente usa `ownerUid == uid` y `createdAt desc`. El indice compuesto esta definido en [firestore.indexes.json](../../firestore.indexes.json) y se despliega junto con las reglas.
+La lista del cliente usa `ownerUid == uid` y `createdAt desc`. El filtro por estado (HU-15) agrega `status == estado`, y por eso necesita un segundo indice: `ownerUid` ASC + `status` ASC + `createdAt` DESC. Los indices compuestos estan definidos en [firestore.indexes.json](../../firestore.indexes.json) y se despliega junto con las reglas.
