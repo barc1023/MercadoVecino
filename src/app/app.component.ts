@@ -23,7 +23,6 @@ import { AuthService } from './services/auth.service';
 import { PushNotificationsService } from './services/push-notifications.service';
 import { SessionService } from './services/session.service';
 
-
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',

@@ -25,42 +25,27 @@ export class PushNotificationsService {
 
     await PushNotifications.removeAllListeners();
 
-await PushNotifications.addListener(
-  'registration',
-  async ({ value: token }) => {
-    const tokenId = await this.tokenDocumentId(token);
+    await PushNotifications.addListener('registration', async ({ value: token }) => {
+      const tokenId = await this.tokenDocumentId(token);
 
-    await setDoc(
-      doc(db, 'users', uid, 'notificationTokens', tokenId),
-      {
+      await setDoc(doc(db, 'users', uid, 'notificationTokens', tokenId), {
         token,
         platform: 'android',
         updatedAt: serverTimestamp(),
-      },
-    );
-  },
-);
+      });
+    });
 
-    await PushNotifications.addListener(
-      'registrationError',
-      (error) => {
-        console.error('Error al registrar el dispositivo', error);
-      },
-    );
+    await PushNotifications.addListener('registrationError', (error) => {
+      console.error('Error al registrar el dispositivo', error);
+    });
 
-    await PushNotifications.addListener(
-      'pushNotificationReceived',
-      (notification) => {
-        console.log('Notificación recibida:', notification);
-      },
-    );
+    await PushNotifications.addListener('pushNotificationReceived', (notification) => {
+      console.log('Notificación recibida:', notification);
+    });
 
-    await PushNotifications.addListener(
-      'pushNotificationActionPerformed',
-      (event) => {
-        console.log('Notificación abierta:', event.notification);
-      },
-    );
+    await PushNotifications.addListener('pushNotificationActionPerformed', (event) => {
+      console.log('Notificación abierta:', event.notification);
+    });
 
     const permission = await PushNotifications.checkPermissions();
 
