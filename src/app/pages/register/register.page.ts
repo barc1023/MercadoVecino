@@ -17,6 +17,7 @@ import {
 
 import { userMessage } from '../../core/error-message';
 import { AuthService } from '../../services/auth.service';
+import { PushNotificationsService } from '../../services/push-notifications.service';
 
 @Component({
   selector: 'app-register',
@@ -43,7 +44,7 @@ export class RegisterPage {
   private readonly formBuilder = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
-
+  private readonly pushNotifications = inject(PushNotificationsService);
   readonly form = this.formBuilder.nonNullable.group({
     fullName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
     email: ['', [Validators.required, Validators.email]],
@@ -64,7 +65,8 @@ export class RegisterPage {
     this.error.set(null);
     try {
       const { fullName, email, password } = this.form.getRawValue();
-      await this.auth.register(fullName, email, password);
+      const session = await this.auth.register(fullName, email, password);
+      await this.pushNotifications.initialize(session.uid);
       await this.router.navigateByUrl('/home', { replaceUrl: true });
     } catch (error) {
       this.error.set(userMessage(error, 'No fue posible crear la cuenta. Inténtalo nuevamente.'));
