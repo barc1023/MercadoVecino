@@ -20,7 +20,9 @@ import {
 } from '@ionic/angular';
 
 import { AuthService } from './services/auth.service';
+import { PushNotificationsService } from './services/push-notifications.service';
 import { SessionService } from './services/session.service';
+
 
 @Component({
   selector: 'app-root',
@@ -51,9 +53,17 @@ export class AppComponent implements OnInit {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   readonly session = toSignal(this.sessionService.session$, { initialValue: null });
+  private readonly pushNotificationsService = inject(PushNotificationsService);
 
   async ngOnInit(): Promise<void> {
     await this.authService.initializeSession();
+    const session = await this.authService.activeSession();
+    if (session) {
+      await this.router.navigateByUrl('/home', { replaceUrl: true });
+      await this.pushNotificationsService.initialize(session.uid);
+    } else {
+      await this.router.navigateByUrl('/login', { replaceUrl: true });
+    }
   }
 
   async logout(): Promise<void> {
