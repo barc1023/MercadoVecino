@@ -17,6 +17,7 @@ import {
 
 import { userMessage } from '../../core/error-message';
 import { AuthService } from '../../services/auth.service';
+import { PushNotificationsService } from '../../services/push-notifications.service';
 
 @Component({
   selector: 'app-login',
@@ -44,6 +45,7 @@ export class LoginPage {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly pushNotifications = inject(PushNotificationsService);
 
   readonly form = this.formBuilder.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
@@ -64,8 +66,16 @@ export class LoginPage {
     this.error.set(null);
     try {
       const { email, password } = this.form.getRawValue();
-      await this.auth.login(email, password);
+      const session = await this.auth.login(email, password);
+
       const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
+      await this.router.navigateByUrl(returnUrl?.startsWith('/') ? returnUrl : '/home', { replaceUrl: true });
+
+      // Se inicia en segundo plano: no retrasa la navegación.
+      void this.pushNotifications.initialize(session.uid).catch((error: unknown) => {
+        console.error('No se pudieron inicializar las notificaciones', error);
+      });
+
       await this.router.navigateByUrl(returnUrl?.startsWith('/') ? returnUrl : '/home', { replaceUrl: true });
     } catch (error) {
       this.error.set(userMessage(error, 'No fue posible iniciar sesión. Inténtalo nuevamente.'));

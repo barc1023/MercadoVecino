@@ -236,4 +236,24 @@ describe('users: perfiles', () => {
   it('nadie puede borrar un perfil', async () => {
     await assertFails(deleteDoc(doc(dbAs(CLIENTE), 'users', CLIENTE.uid)));
   });
+
+  it('el usuario registra su token FCM', async () => {
+    await assertSucceeds(
+      setDoc(doc(dbAs(CLIENTE), 'users', CLIENTE.uid, 'notificationTokens', 'token-hash'), {
+        token: 'fcm-token-de-prueba-con-longitud-suficiente',
+        platform: 'android',
+        updatedAt: serverTimestamp(),
+      }),
+    );
+  });
+
+  it('el usuario no registra tokens para otro perfil', async () => {
+    await assertFails(
+      setDoc(doc(dbAs(CLIENTE), 'users', OTRO_CLIENTE.uid, 'notificationTokens', 'token-hash'), {
+        token: 'fcm-token-de-prueba-con-longitud-suficiente',
+        platform: 'android',
+        updatedAt: serverTimestamp(),
+      }),
+    );
+  });
 });
