@@ -9,6 +9,9 @@
 </ion-header>
 
 <ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
   <section class="page-heading">
     <h1>Pedidos recibidos</h1>
     <p>Los cambios se reflejan en tiempo real para el cliente.</p>
@@ -16,9 +19,9 @@
 
   @if (orders$ | async; as orders) { @if (orders.length) {
   <ion-list inset="true">
-    @for(order of orders; track order.id){
+    @for(order of orders; track order.id; let i = $index){
 
-    <ion-item>
+    <ion-item appStaggerIn [staggerIn]="i * 45">
       <ion-label>
         <h2>{{ order.productName }} · {{ order.quantity }} u.</h2>
         <p>{{ order.ownerName }} · {{ order.ownerEmail }}</p>
@@ -32,7 +35,7 @@
         aria-label="Estado del pedido"
         interface="action-sheet"
         [value]="order.status"
-        [disabled]="updatingOrderId === order.id || order.status === 'delivered' || order.status === 'cancelled'"
+        [disabled]="updatingOrderId() === order.id || order.status === 'delivered' || order.status === 'cancelled'"
         (ionChange)="updateStatus(order, $event.detail.value)"
       >
         @for (status of statusOptions(order.status); track status) {
@@ -51,6 +54,16 @@
     <p>Los pedidos nuevos aparecerán aquí automáticamente.</p>
   </div>
   } } @else {
-  <div class="loading"><ion-spinner></ion-spinner><ion-note>Cargando pedidos…</ion-note></div>
+  <ion-list inset="true" class="skeleton-list" aria-hidden="true">
+    @for (row of skeletonRows; track row) {
+    <ion-item>
+      <ion-label>
+        <ion-skeleton-text animated style="width: 55%"></ion-skeleton-text>
+        <ion-skeleton-text animated style="width: 75%"></ion-skeleton-text>
+      </ion-label>
+    </ion-item>
+    }
+  </ion-list>
+  <div class="loading"><ion-note>Cargando pedidos…</ion-note></div>
   }
 </ion-content>

@@ -19,6 +19,18 @@
 ion-item h2 {
   white-space: normal;
 }
+.order-photo {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+.order-photo-empty {
+  display: block;
+  margin: 0 0 20px;
+}
 ion-button {
   margin-top: 24px;
 }
