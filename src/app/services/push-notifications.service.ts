@@ -1,7 +1,10 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { Capacitor } from '@capacitor/core';
+import { Preferences } from '@capacitor/preferences';
 import { PushNotifications } from '@capacitor/push-notifications';
-import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { ToastController } from '@ionic/angular';
+import { doc, deleteDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 
 import { db } from '../core/firebase';
 
@@ -9,6 +12,10 @@ import { db } from '../core/firebase';
   providedIn: 'root',
 })
 export class PushNotificationsService {
+  private static readonly tokenKey = 'mercado-vecino-token-id';
+  private readonly router = inject(Router);
+  private readonly toastController = inject(ToastController);
+
   private async tokenDocumentId(token: string): Promise<string> {
     const bytes = new TextEncoder().encode(token);
     const digest = await crypto.subtle.digest('SHA-256', bytes);
@@ -33,6 +40,7 @@ export class PushNotificationsService {
         platform: 'android',
         updatedAt: serverTimestamp(),
       });
+      await Preferences.set({ key: PushNotificationsService.tokenKey, value: tokenId });
     });
 
     await PushNotifications.addListener('registrationError', (error) => {
@@ -44,21 +52,50 @@ export class PushNotificationsService {
     });
 
     await PushNotifications.addListener('pushNotificationActionPerformed', (event) => {
-      console.log('Notificación abierta:', event.notification);
+      const orderId: unknown = event.notification.data?.orderId;
+      if (typeof orderId === 'string') {
+        void this.router.navigate(['/orders', orderId]);
+      }
     });
 
-    const permission = await PushNotifications.checkPermissions();
+    let { receive } = await PushNotifications.checkPermissions();
 
-    if (permission.receive === 'prompt') {
-      const request = await PushNotifications.requestPermissions();
+    if (receive === 'prompt' || receive === 'prompt-with-rationale') {
+      ({ receive } = await PushNotifications.requestPermissions());
+    }
 
-      if (request.receive !== 'granted') {
-        return;
-      }
-    } else if (permission.receive !== 'granted') {
+    if (receive !== 'granted') {
+      await this.warnPermissionDenied();
       return;
     }
 
     await PushNotifications.register();
+  }
+
+  /** Se llama ANTES de cerrar sesión: las reglas exigen ser el dueño para borrar. */
+  async removeDevice(uid: string): Promise<void> {
+    if (!Capacitor.isNativePlatform()) {
+      return;
+    }
+
+    await PushNotifications.removeAllListeners();
+
+    const { value: tokenId } = await Preferences.get({ key: PushNotificationsService.tokenKey });
+    if (!tokenId) {
+      return;
+    }
+
+    await deleteDoc(doc(db, 'users', uid, 'notificationTokens', tokenId));
+    await Preferences.remove({ key: PushNotificationsService.tokenKey });
+  }
+
+  private async warnPermissionDenied(): Promise<void> {
+    const toast = await this.toastController.create({
+      message: 'Sin permiso de notificaciones no recibirás avisos. Puedes activarlo en los ajustes del teléfono.',
+      duration: 4000,
+      color: 'warning',
+      position: 'bottom',
+    });
+    await toast.present();
   }
 }

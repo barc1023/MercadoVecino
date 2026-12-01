@@ -66,6 +66,14 @@ export class AppComponent implements OnInit {
   }
 
   async logout(): Promise<void> {
+    const uid = this.session()?.uid;
+    if (uid) {
+      // Si no hay red no se bloquea el cierre de sesión (espera máxima: 3 s).
+      await Promise.race([
+        this.pushNotificationsService.removeDevice(uid).catch((error: unknown) => console.error(error)),
+        new Promise((resolve) => setTimeout(resolve, 3000)),
+      ]);
+    }
     await this.authService.logout();
     await this.router.navigateByUrl('/login', { replaceUrl: true });
   }

@@ -84,3 +84,8 @@ src/environments/environment.prod.ts
 
 # Android configuración de Google Services (el archivo real no se sube, solo la plantilla)
 /android/app/google-services.json
+
+# Claves privadas y respaldos del dispositivo
+serviceAccountKey.json
+*-firebase-adminsdk-*.json
+*.backup

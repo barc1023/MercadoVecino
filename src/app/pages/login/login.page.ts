@@ -75,8 +75,6 @@ export class LoginPage {
       void this.pushNotifications.initialize(session.uid).catch((error: unknown) => {
         console.error('No se pudieron inicializar las notificaciones', error);
       });
-
-      await this.router.navigateByUrl(returnUrl?.startsWith('/') ? returnUrl : '/home', { replaceUrl: true });
     } catch (error) {
       this.error.set(userMessage(error, 'No fue posible iniciar sesión. Inténtalo nuevamente.'));
     } finally {
