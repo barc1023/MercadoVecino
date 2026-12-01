@@ -10,6 +10,7 @@ Esta carpeta contiene el contenido listo para publicar en la wiki del repositori
 - [Catalogo de operaciones](Catalogo-de-operaciones.md)
 - [Manual de usuario](Manual-de-usuario.md)
 - [Jira y sprints](Jira-y-sprints.md)
+- [Guia de permisos](Guia-de-permisos.md)
 
 ## Alcance entregado
 
