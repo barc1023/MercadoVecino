@@ -66,7 +66,8 @@ export class RegisterPage {
     try {
       const { fullName, email, password } = this.form.getRawValue();
       const session = await this.auth.register(fullName, email, password);
-      await this.pushNotifications.initialize(session.uid);
+      // En segundo plano: un fallo aquí no debe parecer un fallo del registro.
+      void this.pushNotifications.initialize(session.uid).catch((error: unknown) => console.error(error));
       await this.router.navigateByUrl('/home', { replaceUrl: true });
     } catch (error) {
       this.error.set(userMessage(error, 'No fue posible crear la cuenta. Inténtalo nuevamente.'));
