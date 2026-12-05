@@ -16,6 +16,20 @@ ion-note {
   display: block;
   margin: 6px 16px 12px;
 }
+.photo-section {
+  margin-top: 20px;
+}
+.photo-preview {
+  display: block;
+  width: 100%;
+  max-height: 280px;
+  object-fit: cover;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+.photo-section ion-button {
+  margin-top: 0;
+}
 ion-button {
   margin-top: 28px;
 }

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, type OnDestroy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import {
@@ -8,6 +8,7 @@ import {
   IonButtons,
   IonContent,
   IonHeader,
+  IonImg,
   IonInput,
   IonItem,
   IonLabel,
@@ -20,6 +21,7 @@ import {
 } from '@ionic/angular';
 
 import { userMessage } from '../../core/error-message';
+import { takePhoto } from '../../core/take-photo';
 import { AuthService } from '../../services/auth.service';
 import { OrderService } from '../../services/order.service';
 
@@ -36,6 +38,7 @@ import { OrderService } from '../../services/order.service';
     IonButtons,
     IonContent,
     IonHeader,
+    IonImg,
     IonInput,
     IonItem,
     IonLabel,
@@ -46,7 +49,7 @@ import { OrderService } from '../../services/order.service';
     IonToolbar,
   ],
 })
-export class OrdersFormPage {
+export class OrdersFormPage implements OnDestroy {
   private readonly formBuilder = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly orders = inject(OrderService);
@@ -61,6 +64,29 @@ export class OrdersFormPage {
   // La app corre sin zone.js: con signals la vista se entera sola de los
   // cambios que ocurren después de un await, sin marcarla a mano.
   readonly busy = signal(false);
+  // Blob para subir después y previewUrl solo para mostrarla en pantalla.
+  readonly photo = signal<{ blob: Blob; previewUrl: string } | null>(null);
+
+  async attachPhoto(): Promise<void> {
+    const blob = await takePhoto(this.toastController);
+    if (!blob) return;
+    this.clearPhoto();
+    this.photo.set({ blob, previewUrl: URL.createObjectURL(blob) });
+  }
+
+  removePhoto(): void {
+    this.clearPhoto();
+    this.photo.set(null);
+  }
+
+  ngOnDestroy(): void {
+    this.clearPhoto();
+  }
+
+  private clearPhoto(): void {
+    const current = this.photo();
+    if (current) URL.revokeObjectURL(current.previewUrl);
+  }
 
   async submit(): Promise<void> {
     if (this.form.invalid) {
@@ -76,6 +102,8 @@ export class OrdersFormPage {
     try {
       const raw = this.form.getRawValue();
       // ion-input siempre entrega texto; el modelo espera la cantidad como número.
+      // La foto adjunta se sube con storage.service.ts (uploadImage) cuando ese
+      // servicio llegue; hasta entonces el pedido se crea sin imageUrl.
       await this.orders.create({ ...raw, quantity: Number(raw.quantity) }, session);
       await this.router.navigateByUrl('/orders', { replaceUrl: true });
       await this.showMessage('Pedido creado correctamente.', 'success');

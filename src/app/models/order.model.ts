@@ -14,6 +14,7 @@ export interface Order {
   ownerName: string;
   ownerEmail: string;
   status: OrderStatus;
+  imageUrl?: string;
   createdAt?: Timestamp | null;
   updatedAt?: Timestamp | null;
 }
@@ -23,4 +24,5 @@ export interface NewOrder {
   quantity: number;
   deliveryAddress: string;
   notes: string;
+  imageUrl?: string;
 }
