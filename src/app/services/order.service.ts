@@ -53,6 +53,9 @@ export class OrderService {
       quantity: order.quantity,
       deliveryAddress: order.deliveryAddress.trim(),
       notes: order.notes.trim(),
+      // imageUrl se omite mientras validNewOrder no lo incluya en hasOnly;
+      // se manda siempre en cuanto las reglas lo acepten.
+      ...(order.imageUrl ? { imageUrl: order.imageUrl } : {}),
       ownerUid: session.uid,
       ownerName: session.fullName,
       ownerEmail: session.email,

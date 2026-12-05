@@ -1,5 +1,5 @@
 import { AsyncPipe, CommonModule } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, signal } from '@angular/core';
 import {
   IonContent,
   IonHeader,
@@ -13,12 +13,16 @@ import {
   IonSelect,
   IonSelectOption,
   IonNote,
-  IonSpinner,
+  IonRefresher,
+  IonRefresherContent,
+  IonSkeletonText,
   ToastController,
+  type RefresherCustomEvent,
 } from '@ionic/angular';
-import type { Observable } from 'rxjs';
+import { firstValueFrom, take } from 'rxjs';
 
 import { userMessage } from '../../core/error-message';
+import { StaggerInDirective } from '../../core/stagger-in.directive';
 import { orderStatusLabel } from '../../models/order-status';
 import type { Order, OrderStatus } from '../../models/order.model';
 import { OrderService } from '../../services/order.service';
@@ -42,16 +46,23 @@ import { OrderService } from '../../services/order.service';
     IonSelect,
     IonSelectOption,
     IonNote,
-    IonSpinner,
+    IonRefresher,
+    IonRefresherContent,
+    IonSkeletonText,
+    StaggerInDirective,
   ],
 })
 export class ManageOrdersPage {
   private readonly orderService = inject(OrderService);
   private readonly toastController = inject(ToastController);
+  private readonly cdr = inject(ChangeDetectorRef);
 
-  readonly orders$: Observable<Order[]> = this.orderService.merchantOrders();
+  orders$ = this.orderService.merchantOrders();
   readonly statusLabel = orderStatusLabel;
-  updatingOrderId = '';
+  readonly skeletonRows = [1, 2, 3];
+  // La app corre sin zone.js: con signals la vista se entera sola de los
+  // cambios que ocurren después de un await, sin marcarla a mano.
+  readonly updatingOrderId = signal('');
 
   statusOptions(status: OrderStatus): OrderStatus[] {
     return [status, ...this.orderService.nextMerchantStatuses(status)];
@@ -59,7 +70,7 @@ export class ManageOrdersPage {
 
   async updateStatus(order: Order, status: OrderStatus): Promise<void> {
     if (status === order.status) return;
-    this.updatingOrderId = order.id;
+    this.updatingOrderId.set(order.id);
     try {
       await this.orderService.updateStatus(order.id, order.status, status);
       const toast = await this.toastController.create({
@@ -76,7 +87,23 @@ export class ManageOrdersPage {
       });
       await toast.present();
     } finally {
-      this.updatingOrderId = '';
+      this.updatingOrderId.set('');
+    }
+  }
+
+  async refresh(event: RefresherCustomEvent): Promise<void> {
+    try {
+      // La lista es un observable de onSnapshot: crear uno nuevo vuelve a
+      // suscribir y trae el estado actual de Firestore.
+      const orders = this.orderService.merchantOrders();
+      this.orders$ = orders;
+      await firstValueFrom(orders.pipe(take(1)));
+      this.cdr.markForCheck();
+    } catch {
+      // Si la suscripción falla el refresher se cierra igual; la lista conserva
+      // lo último que Firestore había enviado.
+    } finally {
+      await event.target.complete();
     }
   }
 }

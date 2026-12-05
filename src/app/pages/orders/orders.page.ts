@@ -13,13 +13,17 @@ import {
   IonList,
   IonMenuButton,
   IonNote,
-  IonSpinner,
+  IonRefresher,
+  IonRefresherContent,
+  IonSkeletonText,
   IonTitle,
   IonToolbar,
+  type RefresherCustomEvent,
 } from '@ionic/angular';
-import type { Observable } from 'rxjs';
+import { firstValueFrom, take, type Observable } from 'rxjs';
 
 import { orderStatusColor } from '../../core/order-status-color';
+import { StaggerInDirective } from '../../core/stagger-in.directive';
 import { orderStatusLabel } from '../../models/order-status';
 import type { Order } from '../../models/order.model';
 import { AuthService } from '../../services/auth.service';
@@ -47,7 +51,10 @@ import { OrderService } from '../../services/order.service';
     IonLabel,
     IonBadge,
     IonNote,
-    IonSpinner,
+    IonRefresher,
+    IonRefresherContent,
+    IonSkeletonText,
+    StaggerInDirective,
   ],
 })
 export class OrdersPage implements OnInit {
@@ -58,6 +65,7 @@ export class OrdersPage implements OnInit {
   orders$?: Observable<Order[]>;
   readonly statusLabel = orderStatusLabel;
   readonly statusColor = orderStatusColor;
+  readonly skeletonRows = [1, 2, 3];
 
   async ngOnInit(): Promise<void> {
     const session = await this.auth.activeSession();
@@ -66,6 +74,25 @@ export class OrdersPage implements OnInit {
       // La sesión llega de forma asíncrona y la vista no se entera sola: avisamos
       // que hay que redibujar, o la pantalla se queda en "Cargando pedidos…".
       this.cdr.markForCheck();
+    }
+  }
+
+  async refresh(event: RefresherCustomEvent): Promise<void> {
+    try {
+      const session = await this.auth.activeSession();
+      if (session) {
+        // La lista es un observable de onSnapshot: crear uno nuevo vuelve a
+        // suscribir y trae el estado actual de Firestore.
+        const orders = this.ordersService.customerOrders(session.uid);
+        this.orders$ = orders;
+        await firstValueFrom(orders.pipe(take(1)));
+        this.cdr.markForCheck();
+      }
+    } catch {
+      // Si la suscripción falla el refresher se cierra igual; la lista conserva
+      // lo último que Firestore había enviado.
+    } finally {
+      await event.target.complete();
     }
   }
 }
