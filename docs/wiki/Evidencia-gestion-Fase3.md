@@ -8,13 +8,35 @@ Tablero compartido por el equipo: [Jira · proyecto MER, board 2](https://mercad
 
 | Historia | Clave Jira | Estado en la captura | Persona asignada | Captura |
 | --- | --- | --- | --- | --- |
-| HU-13 · Aviso al cambiar el estado del pedido | `MER-31` | En revisión | Oliver Sánchez | [Ver captura](img/jira/hu-13-notificacion-estado.png) |
-| HU-14 · Interfaz fluida con animaciones | `MER-32` | Por hacer | Bryan Rodríguez | [Ver captura](img/jira/hu-14-interfaz-animaciones.png) |
-| HU-15 · Filtrar pedidos por estado | `MER-35` | En revisión | Joao Arafap Dominguez | [Ver captura](img/jira/hu-15-filtros.png) |
-| HU-16 · Estados de carga, vacío y error | `MER-33` | Por hacer | Enrique Lozano | [Ver captura](img/jira/hu-16-estados-carga-error.png) |
-| HU-17 · Documentación del Parcial 3 | `MER-34` | Por hacer | Sin asignar | [Ver captura](img/jira/hu-17-documentacion.png) |
+| HU-13 · Aviso al cambiar el estado del pedido | `MER-31` | En revisión | Oliver Sánchez | Ver captura abajo |
+| HU-14 · Interfaz fluida con animaciones | `MER-32` | Por hacer | Bryan Rodríguez | Ver captura abajo |
+| HU-15 · Filtrar pedidos por estado | `MER-35` | En revisión | Joao Arafap Dominguez | Ver captura abajo |
+| HU-16 · Estados de carga, vacío y error | `MER-33` | Por hacer | Enrique Lozano | Ver captura abajo |
+| HU-17 · Documentación del Parcial 3 | `MER-34` | Por hacer | Sin asignar | Ver captura abajo |
 
 Los estados corresponden al momento de las capturas. En particular, HU-16 aparece como **Por hacer** aunque su implementación ya se integró mediante el PR #26; el equipo debe actualizar Jira cuando corresponda según su flujo de revisión y aceptación.
+
+### Capturas de Jira
+
+#### HU-13 · Aviso al cambiar el estado del pedido (`MER-31`)
+
+![Captura Jira de HU-13, estado En revisión y responsable Oliver Sánchez](img/jira/hu-13-notificacion-estado.png)
+
+#### HU-14 · Interfaz fluida con animaciones (`MER-32`)
+
+![Captura Jira de HU-14, estado Por hacer y responsable Bryan Rodríguez](img/jira/hu-14-interfaz-animaciones.png)
+
+#### HU-15 · Filtrar pedidos por estado (`MER-35`)
+
+![Captura Jira de HU-15, estado En revisión y responsable Joao Arafap Dominguez](img/jira/hu-15-filtros.png)
+
+#### HU-16 · Estados de carga, vacío y error (`MER-33`)
+
+![Captura Jira de HU-16, estado Por hacer y responsable Enrique Lozano](img/jira/hu-16-estados-carga-error.png)
+
+#### HU-17 · Documentación del Parcial 3 (`MER-34`)
+
+![Captura Jira de HU-17, estado Por hacer y sin persona asignada](img/jira/hu-17-documentacion.png)
 
 ## GitHub · Pull requests y commits
 
@@ -41,4 +63,4 @@ La descripción del PR #20 indica que, al momento de abrirlo, la subida a Fireba
 - [x] Enlaces a los PRs y commits de GitHub.
 - [x] Enlaces a CI exitoso para el PR #26 y al CI posterior al merge.
 
-Las imágenes originales compartidas por el equipo se guardan en `docs/wiki/img/jira/` y se enlazan desde la tabla de Jira.
+Las imágenes originales compartidas por el equipo se guardan en `docs/wiki/img/jira/` y se muestran en esta sección para conservar legible la tabla resumen.
