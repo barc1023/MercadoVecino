@@ -18,7 +18,7 @@
     "test:unit": "ng test --no-watch",
     "test:unit:watch": "ng test --watch",
     "test:e2e": "playwright test",
-    "test:rules": "pnpm dlx firebase-tools@15.36.0 emulators:exec --only firestore --project demo-mercadovecino \"vitest run --config vitest.rules.config.mts\""
+    "test:rules": "pnpm dlx firebase-tools@15.36.0 emulators:exec --only firestore,storage --project demo-mercadovecino \"vitest run --config vitest.rules.config.mts\""
   },
   "private": true,
   "dependencies": {

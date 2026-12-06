@@ -155,6 +155,23 @@ La O10 se verifico con la prueba automatica "el comerciante avanza pending -> pr
 
 **Hallazgo:** al abrir el Playground se comprobo que el proyecto de Firebase tenia publicadas unas reglas temporales de desarrollo (`allow read, write: if request.auth != null`), no las de este repositorio. Hay que desplegar `firestore.rules` para que la app use estas reglas.
 
+## Reglas de Storage
+
+Las fotos de los pedidos se guardan en Cloud Storage. Sus reglas estan en [storage.rules](../../storage.rules) y se despliegan con `firebase deploy --only storage`.
+
+| Ruta | Operacion | Sin sesion | Cliente | Comerciante |
+| --- | --- | --- | --- | --- |
+| `orders/{ownerUid}/{imageId}` | `read` | No | Solo las suyas | Todas |
+| `orders/{ownerUid}/{imageId}` | `create` | No | Solo en su carpeta, imagen valida | Solo en su carpeta, imagen valida |
+| `orders/{ownerUid}/{imageId}` | `update` | No | No | No |
+| `orders/{ownerUid}/{imageId}` | `delete` | No | Solo las suyas | Solo las suyas |
+| Cualquier otra ruta | Todas | No | No | No |
+
+- **Imagen valida:** tipo `image/jpeg`, `image/png` o `image/webp`, y tamano entre 1 byte y 5 MB. El servicio aplica el mismo limite antes de subir.
+- **Sin reemplazo:** una foto subida no se puede sobrescribir. Para cambiarla se sube una nueva.
+- **Rol de comerciante:** la regla de lectura consulta `users/{uid}` en Firestore con `firestore.get`. La primera vez que se despliega, Firebase pide permiso para que Storage lea Firestore.
+- **Pruebas:** `firestore-tests/storage.rules.test.ts` las prueba contra el emulador de Storage con `pnpm test:rules`.
+
 ## Limitaciones conocidas
 
 - **`createdAt` y `updatedAt` no estan atados a la hora del servidor.** Las reglas solo exigen que sean timestamps, asi que una peticion manual podria enviar otra fecha. El PR de la MER-3 lo corrige con `== request.time`, que coincide con `serverTimestamp()`.

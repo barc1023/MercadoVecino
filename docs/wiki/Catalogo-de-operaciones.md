@@ -132,6 +132,20 @@ Todas las lecturas de pedidos son en tiempo real: devuelven un `Observable` alim
 | **Acceso a datos** | Ninguno; usa la tabla local `merchantTransitions`, que replica `merchantTransitionIsValid()` de las reglas |
 | **Usado en** | `ManageOrdersPage`, para mostrar los botones de accion |
 
+## StorageService
+
+### `uploadImage(image, ownerUid)`
+
+| | |
+| --- | --- |
+| **Recibe** | `image: Blob` (la foto de `takePhoto`) y `ownerUid: string` |
+| **Devuelve** | `Promise<string>`, la URL de descarga de la foto |
+| **Llamada a Storage** | `uploadBytes(ref(storage, 'orders/{ownerUid}/{uuid}.{ext}'), image, { contentType })` y luego `getDownloadURL` |
+| **Validacion previa** | Solo JPG, PNG o WEBP, de 1 byte a 5 MB. Si no cumple, lanza `INVALID_IMAGE` o `IMAGE_TOO_LARGE` sin subir nada. |
+| **Regla** | `storage.rules`, `orders/{ownerUid}/{imageId}`: `create` solo del dueno y con imagen valida |
+| **Errores** | `storage/unauthorized` si las reglas niegan la subida |
+| **Usado en** | Pendiente: el formulario de pedido todavia crea el pedido sin foto |
+
 ## SessionService
 
 No accede a Firebase. Guarda en Capacitor Preferences, con la clave `mercado-vecino-session`, la copia minima de la sesion (`uid`, `fullName`, `email`, `role`) y la publica en `session$`.
@@ -156,4 +170,7 @@ No accede a Firebase. Guarda en Capacitor Preferences, con la clave `mercado-vec
 | `PROFILE_NOT_FOUND` | La cuenta no tiene un perfil configurado. Contacta al administrador. |
 | `ORDER_CANNOT_BE_CANCELLED` | Solo puedes cancelar pedidos que aun estan pendientes. |
 | `INVALID_STATUS_TRANSITION` | Ese cambio de estado no esta permitido. |
+| `INVALID_IMAGE` | La foto debe ser JPG, PNG o WEBP. |
+| `IMAGE_TOO_LARGE` | La foto es muy pesada. Usa una de hasta 5 MB. |
+| `storage/unauthorized` | No tienes permiso para subir esa foto. |
 | Cualquier otro | El mensaje por defecto de cada pantalla. |
