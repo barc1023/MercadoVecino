@@ -1,5 +1,12 @@
 apply plugin: 'com.android.application'
 
+// En CI las credenciales de firma y el versionCode llegan como propiedades de
+// Gradle (-P...) o variables de entorno (ver .github/workflows/android.yml).
+// Sin ellas el release compila sin firmar y el build local no se rompe.
+def releaseKeyStorePath = project.findProperty('ANDROID_KEYSTORE_PATH') ?: System.getenv('ANDROID_KEYSTORE_PATH')
+def releaseVersionCode = project.findProperty('VERSION_CODE') ?: System.getenv('VERSION_CODE')
+def releaseVersionName = project.findProperty('VERSION_NAME') ?: System.getenv('VERSION_NAME')
+
 android {
     namespace = "com.frescosdelistmo.mercadovecino"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +14,8 @@ android {
         applicationId "com.frescosdelistmo.mercadovecino"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0.0"
+        versionCode releaseVersionCode ? releaseVersionCode.toInteger() : 1
+        versionName releaseVersionName ?: "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,8 +23,21 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (releaseKeyStorePath) {
+                storeFile file(releaseKeyStorePath)
+                storePassword project.findProperty('ANDROID_KEYSTORE_PASSWORD') ?: System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                keyAlias project.findProperty('ANDROID_KEY_ALIAS') ?: System.getenv('ANDROID_KEY_ALIAS')
+                keyPassword project.findProperty('ANDROID_KEY_PASSWORD') ?: System.getenv('ANDROID_KEY_PASSWORD')
+            }
+        }
+    }
     buildTypes {
         release {
+            if (releaseKeyStorePath) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
