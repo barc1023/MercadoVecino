@@ -15,14 +15,17 @@
 .status-filter {
   margin-bottom: 8px;
 }
-.empty-state {
+.empty-state,
+.error-state {
   padding: 48px 20px;
   text-align: center;
 }
-.empty-state p {
+.empty-state p,
+.error-state p {
   color: var(--ion-color-medium);
 }
-.empty-state ion-button {
+.empty-state ion-button,
+.error-state ion-button {
   margin-top: 12px;
 }
 .loading {

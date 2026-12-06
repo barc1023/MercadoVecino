@@ -110,6 +110,26 @@ describe('OrderService: crear pedido', () => {
       );
     });
 
+    it('omite imageUrl cuando el pedido no trae foto', async () => {
+      firebase.addDoc.mockResolvedValue({ id: 'pedido-1' });
+
+      await service.create(newOrder, session);
+
+      const written = firebase.addDoc.mock.calls[0][1] as Record<string, unknown>;
+      expect(written).not.toHaveProperty('imageUrl');
+    });
+
+    it('guarda la URL de la foto cuando el pedido la trae', async () => {
+      firebase.addDoc.mockResolvedValue({ id: 'pedido-1' });
+
+      await service.create({ ...newOrder, imageUrl: 'https://example.com/foto.jpg' }, session);
+
+      expect(firebase.addDoc).toHaveBeenCalledWith(
+        firebase.ordersCollection,
+        expect.objectContaining({ imageUrl: 'https://example.com/foto.jpg' }),
+      );
+    });
+
     it('devuelve el ID del pedido creado', async () => {
       firebase.addDoc.mockResolvedValue({ id: 'pedido-1' });
 

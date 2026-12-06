@@ -23,7 +23,6 @@ service cloud.firestore {
         && request.resource.data.fullName.size() <= 80
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.role == 'cliente'
-        // serverTimestamp() se resuelve como request.time: la fecha no se puede inventar
         && request.resource.data.createdAt == request.time;
     }
 
@@ -43,7 +42,6 @@ service cloud.firestore {
         && request.resource.data.deliveryAddress.size() <= 180
         && request.resource.data.notes is string
         && request.resource.data.notes.size() <= 300
-        // El nombre del pedido debe ser el mismo del perfil del cliente
         && request.resource.data.ownerName == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.fullName
         && request.resource.data.ownerEmail == request.auth.token.email
         && request.resource.data.status == 'pending'
@@ -62,6 +60,20 @@ service cloud.firestore {
         || (resource.data.status == 'on_the_way' && request.resource.data.status == 'delivered');
     }
 
+    function validNotificationToken() {
+      return request.resource.data.keys().hasOnly([
+          'token', 'platform', 'updatedAt'
+        ])
+        && request.resource.data.keys().hasAll([
+          'token', 'platform', 'updatedAt'
+        ])
+        && request.resource.data.token is string
+        && request.resource.data.token.size() >= 20
+        && request.resource.data.token.size() <= 4096
+        && request.resource.data.platform == 'android'
+        && request.resource.data.updatedAt == request.time;
+    }
+
     match /users/{uid} {
       allow get: if isOwner(uid);
       allow create: if isOwner(uid) && validNewProfile();
@@ -73,14 +85,17 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    match /users/{uid}/notificationTokens/{tokenId} {
+      allow create, update: if isOwner(uid) && validNotificationToken();
+      allow delete: if isOwner(uid);
+    }
+
     match /orders/{orderId} {
-      // Customer queries must filter by ownerUid; merchants can read all orders.
       allow get, list: if isOwner(resource.data.ownerUid) || isMerchant();
       allow create: if isOwner(request.resource.data.ownerUid) && validNewOrder();
       allow update: if (isMerchant() && changesOnlyStatus() && merchantTransitionIsValid())
         || (isOwner(resource.data.ownerUid) && changesOnlyStatus()
           && resource.data.status == 'pending' && request.resource.data.status == 'cancelled');
-      // Cancellation is logical; preserving the document keeps the order history.
       allow delete: if false;
     }
   }

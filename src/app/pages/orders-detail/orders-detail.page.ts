@@ -1,6 +1,6 @@
 import { AsyncPipe, CommonModule, DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import {
   AlertController,
   IonBackButton,
@@ -9,6 +9,7 @@ import {
   IonButtons,
   IonContent,
   IonHeader,
+  IonImg,
   IonItem,
   IonLabel,
   IonList,
@@ -18,13 +19,19 @@ import {
   IonToolbar,
   ToastController,
 } from '@ionic/angular';
-import type { Observable } from 'rxjs';
+import { BehaviorSubject, catchError, defer, map, of, shareReplay, startWith, switchMap, type Observable } from 'rxjs';
 
 import { userMessage } from '../../core/error-message';
 import { orderStatusColor } from '../../core/order-status-color';
 import { orderStatusLabel } from '../../models/order-status';
 import type { Order } from '../../models/order.model';
 import { OrderService } from '../../services/order.service';
+
+type OrderViewState =
+  | { status: 'loading'; requestId: number }
+  | { status: 'loaded'; requestId: number; order: Order }
+  | { status: 'empty'; requestId: number }
+  | { status: 'error'; requestId: number; message: string };
 
 @Component({
   selector: 'app-orders-detail',
@@ -35,12 +42,14 @@ import { OrderService } from '../../services/order.service';
     CommonModule,
     AsyncPipe,
     DatePipe,
+    RouterLink,
     IonBackButton,
     IonBadge,
     IonButton,
     IonButtons,
     IonContent,
     IonHeader,
+    IonImg,
     IonItem,
     IonLabel,
     IonList,
@@ -55,13 +64,38 @@ export class OrdersDetailPage {
   private readonly orders = inject(OrderService);
   private readonly alertController = inject(AlertController);
   private readonly toastController = inject(ToastController);
+  private readonly retryRequest$ = new BehaviorSubject(0);
   readonly orderId = this.route.snapshot.paramMap.get('id') ?? '';
-  readonly order$: Observable<Order | null> = this.orders.orderById(this.orderId);
+  readonly orderState$: Observable<OrderViewState> = this.retryRequest$.pipe(
+    switchMap((requestId) =>
+      defer(() => this.orders.orderById(this.orderId)).pipe(
+        map((order): OrderViewState =>
+          order ? { status: 'loaded', requestId, order } : { status: 'empty', requestId },
+        ),
+        startWith({ status: 'loading', requestId } satisfies OrderViewState),
+        catchError((error: unknown) =>
+          of<OrderViewState>({
+            status: 'error',
+            requestId,
+            message: userMessage(
+              error,
+              'No se pudo cargar el detalle del pedido. Comprueba tu conexión e inténtalo de nuevo.',
+            ),
+          }),
+        ),
+      ),
+    ),
+    shareReplay({ bufferSize: 1, refCount: true }),
+  );
   readonly statusLabel = orderStatusLabel;
   readonly statusColor = orderStatusColor;
   // La app corre sin zone.js: con signals la vista se entera sola de los
   // cambios que ocurren después de un await, sin marcarla a mano.
   readonly cancelling = signal(false);
+
+  retry(): void {
+    this.retryRequest$.next(this.retryRequest$.value + 1);
+  }
 
   async confirmCancellation(order: Order): Promise<void> {
     const alert = await this.alertController.create({

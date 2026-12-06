@@ -5,7 +5,7 @@
   ></ion-header
 >
 <ion-content class="ion-padding">
-  @if (order$ | async; as order) {
+  @if (orderState$ | async; as state) { @switch (state.status) { @case ('loaded') { @let order = state.order;
   <main class="detail-page">
     <div class="title-row">
       <div>
@@ -14,6 +14,11 @@
       </div>
       <ion-badge [color]="statusColor[order.status]">{{ statusLabel[order.status] }}</ion-badge>
     </div>
+    @if (order.imageUrl) {
+    <ion-img class="order-photo" [src]="order.imageUrl" alt="Foto del pedido"></ion-img>
+    } @else {
+    <ion-note class="order-photo-empty">Sin imagen</ion-note>
+    }
     <ion-list inset="true">
       <ion-item
         ><ion-label
@@ -55,7 +60,21 @@
     <ion-note color="medium">Este pedido fue cancelado y permanece visible como parte de tu historial.</ion-note>
     }
   </main>
-  } @else {
+  } @case ('empty') {
+  <div class="empty-state">
+    <h2>No encontramos este pedido</h2>
+    <p>Es posible que ya no esté disponible.</p>
+    <ion-button routerLink="/orders" fill="outline">Volver a mis pedidos</ion-button>
+  </div>
+  } @case ('error') {
+  <div class="error-state" role="alert">
+    <h2>No pudimos cargar el pedido</h2>
+    <p>{{ state.message }}</p>
+    <ion-button (click)="retry()">Reintentar</ion-button>
+  </div>
+  } @case ('loading') {
+  <div class="loading"><ion-spinner></ion-spinner><ion-note>Cargando pedido…</ion-note></div>
+  } } } @else {
   <div class="loading"><ion-spinner></ion-spinner><ion-note>Cargando pedido…</ion-note></div>
   }
 </ion-content>

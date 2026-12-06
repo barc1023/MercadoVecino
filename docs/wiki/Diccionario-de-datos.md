@@ -83,9 +83,8 @@ Pedidos de los clientes. El ID del documento lo genera Firestore (`addDoc`).
 | Coleccion | Campos | Consulta que lo usa |
 | --- | --- | --- |
 | `orders` | `ownerUid` ASC, `createdAt` DESC | `OrderService.customerOrders`: pedidos del cliente, del mas reciente al mas antiguo. |
-| `orders` | `ownerUid` ASC, `status` ASC, `createdAt` DESC | `OrderService.customerOrders` con estado: pedidos del cliente filtrados por estado (HU-15). |
 
-Ambos estan definidos en [firestore.indexes.json](../../firestore.indexes.json). La consulta del comerciante (`merchantOrders`) solo ordena por `createdAt` y usa el indice automatico de un campo.
+Esta definido en [firestore.indexes.json](../../firestore.indexes.json). La consulta del comerciante (`merchantOrders`) solo ordena por `createdAt` y usa el indice automatico de un campo.
 
 ## Coherencia entre formulario, reglas y modelo
 

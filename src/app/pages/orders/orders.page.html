@@ -8,6 +8,9 @@
 </ion-header>
 
 <ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
   <section class="page-heading">
     <div>
       <h1>Mis pedidos</h1>
@@ -19,7 +22,7 @@
     class="status-filter"
     scrollable="true"
     aria-label="Filtrar por estado"
-    [value]="selectedStatus"
+    [value]="selectedStatus()"
     (ionChange)="filterByStatus($event.detail.value)"
   >
     <ion-segment-button value="all"><ion-label>Todos</ion-label></ion-segment-button>
@@ -27,31 +30,49 @@
     <ion-segment-button [value]="status"><ion-label>{{ statusLabel[status] }}</ion-label></ion-segment-button>
     }
   </ion-segment>
-  @if (orders$ | async; as orders) {
+  @if (viewState$ | async; as state) { @switch (state.status) { @case ('loaded') { @if (state.orders.length) {
   <ion-list inset="true">
-    @for (order of orders; track order.id) {
-    <ion-item button detail="true" [routerLink]="['/orders', order.id]">
+    @for (order of state.orders; track order.id; let i = $index) {
+    <ion-item appStaggerIn [staggerIn]="i * 45" button detail="true" [routerLink]="['/orders', order.id]">
       <ion-label>
         <h2>{{ order.productName }}</h2>
         <p>{{ order.quantity }} unidad(es) · {{ order.createdAt?.toDate() | date: 'd MMM, y · h:mm a' }}</p>
       </ion-label>
       <ion-badge slot="end" [color]="statusColor[order.status]">{{ statusLabel[order.status] }}</ion-badge>
     </ion-item>
-    } @empty { @if (selectedStatus !== 'all') {
-    <div class="empty-state">
-      <h2>No tienes pedidos en estado {{ statusLabel[selectedStatus] }}</h2>
-      <p>Prueba con otro estado o vuelve a Todos.</p>
-      <ion-button fill="outline" (click)="filterByStatus('all')">Ver todos</ion-button>
-    </div>
-    } @else {
-    <div class="empty-state">
-      <h2>Aún no tienes pedidos</h2>
-      <p>Cuando hagas uno, aparecerá aquí sin tener que actualizar la pantalla.</p>
-      <ion-button routerLink="/orders/new">Crear mi primer pedido</ion-button>
-    </div>
-    } }
+    }
   </ion-list>
+  } @else { @if (selectedStatus() !== 'all') {
+  <div class="empty-state">
+    <h2>No tienes pedidos en estado {{ selectedStatusLabel() }}</h2>
+    <p>Prueba con otro estado o vuelve a Todos.</p>
+    <ion-button fill="outline" (click)="filterByStatus('all')">Ver todos</ion-button>
+  </div>
   } @else {
-  <div class="loading"><ion-spinner></ion-spinner><ion-note>Cargando pedidos…</ion-note></div>
+  <div class="empty-state">
+    <h2>Aún no tienes pedidos</h2>
+    <p>Cuando hagas uno, aparecerá aquí sin tener que actualizar la pantalla.</p>
+    <ion-button routerLink="/orders/new">Crear mi primer pedido</ion-button>
+  </div>
+  } } } @case ('error') {
+  <div class="error-state" role="alert">
+    <h2>No pudimos cargar tus pedidos</h2>
+    <p>{{ state.message }}</p>
+    <ion-button (click)="retry()">Reintentar</ion-button>
+  </div>
+  } @case ('loading') {
+  <ion-list inset="true" class="skeleton-list" aria-hidden="true">
+    @for (row of skeletonRows; track row) {
+    <ion-item>
+      <ion-label>
+        <ion-skeleton-text animated style="width: 55%"></ion-skeleton-text>
+        <ion-skeleton-text animated style="width: 75%"></ion-skeleton-text>
+      </ion-label>
+    </ion-item>
+    }
+  </ion-list>
+  <div class="loading"><ion-note>Cargando pedidos…</ion-note></div>
+  } } } @else {
+  <div class="loading"><ion-note>Cargando pedidos…</ion-note></div>
   }
 </ion-content>

@@ -9,16 +9,19 @@
 </ion-header>
 
 <ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
   <section class="page-heading">
     <h1>Pedidos recibidos</h1>
     <p>Los cambios se reflejan en tiempo real para el cliente.</p>
   </section>
 
-  @if (orders$ | async; as orders) { @if (orders.length) {
+  @if (ordersState$ | async; as state) { @switch (state.status) { @case ('loaded') { @if (state.orders.length) {
   <ion-list inset="true">
-    @for(order of orders; track order.id){
+    @for(order of state.orders; track order.id; let i = $index){
 
-    <ion-item>
+    <ion-item appStaggerIn [staggerIn]="i * 45">
       <ion-label>
         <h2>{{ order.productName }} · {{ order.quantity }} u.</h2>
         <p>{{ order.ownerName }} · {{ order.ownerEmail }}</p>
@@ -32,7 +35,7 @@
         aria-label="Estado del pedido"
         interface="action-sheet"
         [value]="order.status"
-        [disabled]="updatingOrderId === order.id || order.status === 'delivered' || order.status === 'cancelled'"
+        [disabled]="updatingOrderId() === order.id || order.status === 'delivered' || order.status === 'cancelled'"
         (ionChange)="updateStatus(order, $event.detail.value)"
       >
         @for (status of statusOptions(order.status); track status) {
@@ -50,7 +53,25 @@
     <h2>No hay pedidos todavía</h2>
     <p>Los pedidos nuevos aparecerán aquí automáticamente.</p>
   </div>
-  } } @else {
-  <div class="loading"><ion-spinner></ion-spinner><ion-note>Cargando pedidos…</ion-note></div>
+  } } @case ('error') {
+  <div class="error-state" role="alert">
+    <h2>No pudimos cargar los pedidos</h2>
+    <p>{{ state.message }}</p>
+    <ion-button (click)="retry()">Reintentar</ion-button>
+  </div>
+  } @case ('loading') {
+  <ion-list inset="true" class="skeleton-list" aria-hidden="true">
+    @for (row of skeletonRows; track row) {
+    <ion-item>
+      <ion-label>
+        <ion-skeleton-text animated style="width: 55%"></ion-skeleton-text>
+        <ion-skeleton-text animated style="width: 75%"></ion-skeleton-text>
+      </ion-label>
+    </ion-item>
+    }
+  </ion-list>
+  <div class="loading"><ion-note>Cargando pedidos…</ion-note></div>
+  } } } @else {
+  <div class="loading"><ion-note>Cargando pedidos…</ion-note></div>
   }
 </ion-content>

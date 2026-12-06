@@ -68,16 +68,16 @@ Todas las lecturas de pedidos son en tiempo real: devuelven un `Observable` alim
 | **Errores** | `permission-denied` si algun campo no cumple los limites o el correo no coincide con el del token |
 | **Usado en** | `OrdersFormPage` (`/orders/new`) |
 
-### `customerOrders(ownerUid, status?)`
+### `customerOrders(ownerUid)`
 
 | | |
 | --- | --- |
-| **Recibe** | `ownerUid: string` y `status: OrderStatus \| null` (opcional; `null` significa "Todos") |
+| **Recibe** | `ownerUid: string` |
 | **Devuelve** | `Observable<Order[]>` en tiempo real |
-| **Consulta** | Sin estado: `query(orders, where('ownerUid', '==', ownerUid), orderBy('createdAt', 'desc'))`. Con estado se agrega `where('status', '==', status)` antes del `orderBy`. |
+| **Consulta** | `query(orders, where('ownerUid', '==', ownerUid), orderBy('createdAt', 'desc'))` |
 | **Regla** | `orders` → `list`: `isOwner(resource.data.ownerUid)`. El filtro `where` es obligatorio; sin el, la consulta se rechaza. |
-| **Indice** | Compuesto `ownerUid` ASC + `createdAt` DESC; con estado, `ownerUid` ASC + `status` ASC + `createdAt` DESC ([firestore.indexes.json](../../firestore.indexes.json)) |
-| **Usado en** | `OrdersPage` (`/orders`), incluido el filtro por estado |
+| **Indice** | Compuesto `ownerUid` ASC + `createdAt` DESC ([firestore.indexes.json](../../firestore.indexes.json)) |
+| **Usado en** | `OrdersPage` (`/orders`) |
 
 ### `merchantOrders()`
 
