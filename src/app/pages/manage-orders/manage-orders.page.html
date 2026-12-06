@@ -17,9 +17,9 @@
     <p>Los cambios se reflejan en tiempo real para el cliente.</p>
   </section>
 
-  @if (orders$ | async; as orders) { @if (orders.length) {
+  @if (ordersState$ | async; as state) { @switch (state.status) { @case ('loaded') { @if (state.orders.length) {
   <ion-list inset="true">
-    @for(order of orders; track order.id; let i = $index){
+    @for(order of state.orders; track order.id; let i = $index){
 
     <ion-item appStaggerIn [staggerIn]="i * 45">
       <ion-label>
@@ -53,7 +53,13 @@
     <h2>No hay pedidos todavía</h2>
     <p>Los pedidos nuevos aparecerán aquí automáticamente.</p>
   </div>
-  } } @else {
+  } } @case ('error') {
+  <div class="error-state" role="alert">
+    <h2>No pudimos cargar los pedidos</h2>
+    <p>{{ state.message }}</p>
+    <ion-button (click)="retry()">Reintentar</ion-button>
+  </div>
+  } @case ('loading') {
   <ion-list inset="true" class="skeleton-list" aria-hidden="true">
     @for (row of skeletonRows; track row) {
     <ion-item>
@@ -64,6 +70,8 @@
     </ion-item>
     }
   </ion-list>
+  <div class="loading"><ion-note>Cargando pedidos…</ion-note></div>
+  } } } @else {
   <div class="loading"><ion-note>Cargando pedidos…</ion-note></div>
   }
 </ion-content>

@@ -12,6 +12,11 @@ Esta carpeta contiene el contenido listo para publicar en la wiki del repositori
 - [Jira y sprints](Jira-y-sprints.md)
 - [Guia de permisos](Guia-de-permisos.md)
 
+## Ampliación · Fase 3
+
+- [Manual técnico: estados de carga, vacío y error](Manual-tecnico-estados.md)
+- [Evidencia de gestión · Fase 3](Evidencia-gestion-Fase3.md)
+
 ## Alcance entregado
 
 - Registro e inicio/cierre de sesión con Firebase Authentication.

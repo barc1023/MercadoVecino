@@ -1,6 +1,5 @@
 import { AsyncPipe, CommonModule, DatePipe } from '@angular/common';
-import type { OnInit } from '@angular/core';
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   IonBadge,
@@ -20,14 +19,34 @@ import {
   IonToolbar,
   type RefresherCustomEvent,
 } from '@ionic/angular';
-import { firstValueFrom, take, type Observable } from 'rxjs';
+import {
+  BehaviorSubject,
+  catchError,
+  defer,
+  filter,
+  firstValueFrom,
+  map,
+  of,
+  shareReplay,
+  startWith,
+  switchMap,
+  take,
+  throwError,
+  type Observable,
+} from 'rxjs';
 
+import { userMessage } from '../../core/error-message';
 import { orderStatusColor } from '../../core/order-status-color';
 import { StaggerInDirective } from '../../core/stagger-in.directive';
 import { orderStatusLabel } from '../../models/order-status';
 import type { Order } from '../../models/order.model';
 import { AuthService } from '../../services/auth.service';
 import { OrderService } from '../../services/order.service';
+
+type OrdersViewState =
+  | { status: 'loading'; requestId: number }
+  | { status: 'loaded'; requestId: number; orders: Order[] }
+  | { status: 'error'; requestId: number; message: string };
 
 @Component({
   selector: 'app-orders',
@@ -57,40 +76,54 @@ import { OrderService } from '../../services/order.service';
     StaggerInDirective,
   ],
 })
-export class OrdersPage implements OnInit {
+export class OrdersPage {
   private readonly auth = inject(AuthService);
   private readonly ordersService = inject(OrderService);
-  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly retryRequest$ = new BehaviorSubject(0);
 
-  orders$?: Observable<Order[]>;
+  readonly ordersState$: Observable<OrdersViewState> = this.retryRequest$.pipe(
+    switchMap((requestId) =>
+      defer(() => this.auth.activeSession()).pipe(
+        switchMap((session) =>
+          session ? this.ordersService.customerOrders(session.uid) : throwError(() => new Error('SESSION_NOT_FOUND')),
+        ),
+        map((orders): OrdersViewState => ({ status: 'loaded', requestId, orders })),
+        startWith({ status: 'loading', requestId } satisfies OrdersViewState),
+        catchError((error: unknown) =>
+          of<OrdersViewState>({
+            status: 'error',
+            requestId,
+            message: userMessage(
+              error,
+              'No se pudieron cargar tus pedidos. Comprueba tu conexión e inténtalo de nuevo.',
+            ),
+          }),
+        ),
+      ),
+    ),
+    shareReplay({ bufferSize: 1, refCount: true }),
+  );
+
   readonly statusLabel = orderStatusLabel;
   readonly statusColor = orderStatusColor;
   readonly skeletonRows = [1, 2, 3];
 
-  async ngOnInit(): Promise<void> {
-    const session = await this.auth.activeSession();
-    if (session) {
-      this.orders$ = this.ordersService.customerOrders(session.uid);
-      // La sesión llega de forma asíncrona y la vista no se entera sola: avisamos
-      // que hay que redibujar, o la pantalla se queda en "Cargando pedidos…".
-      this.cdr.markForCheck();
-    }
+  retry(): void {
+    this.retryRequest$.next(this.retryRequest$.value + 1);
   }
 
   async refresh(event: RefresherCustomEvent): Promise<void> {
+    const requestId = this.retryRequest$.value + 1;
+    const refreshed = firstValueFrom(
+      this.ordersState$.pipe(
+        filter((state) => state.requestId === requestId && state.status !== 'loading'),
+        take(1),
+      ),
+    );
+    this.retryRequest$.next(requestId);
+
     try {
-      const session = await this.auth.activeSession();
-      if (session) {
-        // La lista es un observable de onSnapshot: crear uno nuevo vuelve a
-        // suscribir y trae el estado actual de Firestore.
-        const orders = this.ordersService.customerOrders(session.uid);
-        this.orders$ = orders;
-        await firstValueFrom(orders.pipe(take(1)));
-        this.cdr.markForCheck();
-      }
-    } catch {
-      // Si la suscripción falla el refresher se cierra igual; la lista conserva
-      // lo último que Firestore había enviado.
+      await refreshed;
     } finally {
       await event.target.complete();
     }

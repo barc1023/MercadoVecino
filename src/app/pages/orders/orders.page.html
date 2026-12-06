@@ -18,9 +18,9 @@
     </div>
     <ion-button routerLink="/orders/new">Nuevo pedido</ion-button>
   </section>
-  @if (orders$ | async; as orders) {
+  @if (ordersState$ | async; as state) { @switch (state.status) { @case ('loaded') { @if (state.orders.length) {
   <ion-list inset="true">
-    @for (order of orders; track order.id; let i = $index) {
+    @for (order of state.orders; track order.id; let i = $index) {
     <ion-item appStaggerIn [staggerIn]="i * 45" button detail="true" [routerLink]="['/orders', order.id]">
       <ion-label>
         <h2>{{ order.productName }}</h2>
@@ -28,15 +28,21 @@
       </ion-label>
       <ion-badge slot="end" [color]="statusColor[order.status]">{{ statusLabel[order.status] }}</ion-badge>
     </ion-item>
-    } @empty {
-    <div class="empty-state">
-      <h2>Aún no tienes pedidos</h2>
-      <p>Cuando hagas uno, aparecerá aquí sin tener que actualizar la pantalla.</p>
-      <ion-button routerLink="/orders/new">Crear mi primer pedido</ion-button>
-    </div>
     }
   </ion-list>
   } @else {
+  <div class="empty-state">
+    <h2>Aún no tienes pedidos</h2>
+    <p>Cuando hagas uno, aparecerá aquí sin tener que actualizar la pantalla.</p>
+    <ion-button routerLink="/orders/new">Crear mi primer pedido</ion-button>
+  </div>
+  } } @case ('error') {
+  <div class="error-state" role="alert">
+    <h2>No pudimos cargar tus pedidos</h2>
+    <p>{{ state.message }}</p>
+    <ion-button (click)="retry()">Reintentar</ion-button>
+  </div>
+  } @case ('loading') {
   <ion-list inset="true" class="skeleton-list" aria-hidden="true">
     @for (row of skeletonRows; track row) {
     <ion-item>
@@ -47,6 +53,8 @@
     </ion-item>
     }
   </ion-list>
+  <div class="loading"><ion-note>Cargando pedidos…</ion-note></div>
+  } } } @else {
   <div class="loading"><ion-note>Cargando pedidos…</ion-note></div>
   }
 </ion-content>
