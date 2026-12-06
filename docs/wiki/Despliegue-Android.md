@@ -4,13 +4,16 @@ El workflow `.github/workflows/android.yml` compila el AAB firmado y lo sube al 
 
 ## Qué hace la pipeline
 
-1. Verifica que existan todos los secrets y falla listando los que falten.
+1. Revisa los secrets disponibles y decide qué puede hacer:
+   - **Faltan secrets de compilación** (los `FIREBASE_*`, `GOOGLE_SERVICES_JSON_BASE64` o los del keystore): deja un aviso con la lista de los que faltan y se salta todo lo demás. El job termina en verde.
+   - **Están los de compilación pero falta `PLAY_SERVICE_ACCOUNT_JSON`**: compila el AAB firmado y lo publica solo como artifact del run. Sirve para el primer envío manual a Play Console.
+   - **Están todos**: compila y sube el AAB al track internal.
 2. Instala pnpm, Node 24 y JDK 21, y ejecuta `pnpm install --frozen-lockfile`.
 3. Genera `environment.ts` / `environment.prod.ts` con `scripts/create-env.mjs` (mismo script que usa el deploy a Firebase Hosting).
 4. `pnpm build` y `cap sync android`.
 5. Restaura `google-services.json` y el keystore de firma desde secrets en base64.
-6. Calcula `versionCode = github.run_number + VERSION_CODE_OFFSET` (offset fijado en `android.yml`), compila `app-release.aab` con `./gradlew bundleRelease` y lo sube a Play.
-7. Publica el AAB como artifact del run (7 días de retención) para descargarlo si hace falta.
+6. Calcula `versionCode = github.run_number + VERSION_CODE_OFFSET` (offset fijado en `android.yml`), compila `app-release.aab` con `./gradlew bundleRelease` y lo publica como artifact (7 días de retención).
+7. Si existe `PLAY_SERVICE_ACCOUNT_JSON`, sube el AAB a Play.
 
 En local nada de esto aplica: sin las variables de firma, `android/app/build.gradle` compila el release sin firmar igual que antes.
 
@@ -26,7 +29,7 @@ Configurados en **Settings → Secrets and variables → Actions** del repositor
 | `ANDROID_KEYSTORE_PASSWORD` | Contraseña del keystore. |
 | `ANDROID_KEY_ALIAS` | Alias de la llave dentro del keystore. |
 | `ANDROID_KEY_PASSWORD` | Contraseña de la llave (normalmente la misma que la del keystore). |
-| `PLAY_SERVICE_ACCOUNT_JSON` | JSON completo de la cuenta de servicio de Google Cloud con permisos sobre la app en Play Console. |
+| `PLAY_SERVICE_ACCOUNT_JSON` | JSON completo de la cuenta de servicio de Google Cloud con permisos sobre la app en Play Console. Opcional: sin él el workflow igual genera el AAB firmado como artifact. |
 
 ## Cómo generarlos
 
