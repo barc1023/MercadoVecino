@@ -44,3 +44,16 @@ ion-note {
   gap: 12px;
   margin-top: 20vh;
 }
+.empty-state,
+.error-state {
+  margin: 18vh auto 0;
+  text-align: center;
+}
+.empty-state p,
+.error-state p {
+  color: var(--ion-color-medium);
+}
+.empty-state ion-button,
+.error-state ion-button {
+  margin-top: 12px;
+}
