@@ -1,5 +1,6 @@
 import { AsyncPipe, CommonModule, DatePipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import {
   IonBadge,
@@ -14,6 +15,8 @@ import {
   IonNote,
   IonRefresher,
   IonRefresherContent,
+  IonSegment,
+  IonSegmentButton,
   IonSkeletonText,
   IonTitle,
   IonToolbar,
@@ -22,6 +25,7 @@ import {
 import {
   BehaviorSubject,
   catchError,
+  combineLatest,
   defer,
   filter,
   firstValueFrom,
@@ -39,7 +43,8 @@ import { userMessage } from '../../core/error-message';
 import { orderStatusColor } from '../../core/order-status-color';
 import { StaggerInDirective } from '../../core/stagger-in.directive';
 import { orderStatusLabel } from '../../models/order-status';
-import type { Order } from '../../models/order.model';
+import type { Order, OrderStatus } from '../../models/order.model';
+import { ORDER_STATUSES } from '../../models/order.model';
 import { AuthService } from '../../services/auth.service';
 import { OrderService } from '../../services/order.service';
 
@@ -72,6 +77,8 @@ type OrdersViewState =
     IonNote,
     IonRefresher,
     IonRefresherContent,
+    IonSegment,
+    IonSegmentButton,
     IonSkeletonText,
     StaggerInDirective,
   ],
@@ -107,6 +114,27 @@ export class OrdersPage {
   readonly statusLabel = orderStatusLabel;
   readonly statusColor = orderStatusColor;
   readonly skeletonRows = [1, 2, 3];
+  readonly statuses = ORDER_STATUSES;
+  // 'all' es la opcion "Todos"; cualquier otro valor es un estado de pedido.
+  readonly selectedStatus = signal<OrderStatus | 'all'>('all');
+  // En la vista del filtro vacio el estado nunca es 'all', asi que aqui ya hay etiqueta.
+  readonly selectedStatusLabel = computed(() => {
+    const status = this.selectedStatus();
+    return status === 'all' ? '' : this.statusLabel[status];
+  });
+
+  // El filtro se aplica en el cliente sobre la lista ya cargada: la consulta a
+  // Firestore sigue siendo ownerUid + createdAt y no pide un indice nuevo.
+  readonly viewState$: Observable<OrdersViewState> = combineLatest([
+    this.ordersState$,
+    toObservable(this.selectedStatus),
+  ]).pipe(
+    map(([state, status]) =>
+      state.status === 'loaded' && status !== 'all'
+        ? { ...state, orders: state.orders.filter((order) => order.status === status) }
+        : state,
+    ),
+  );
 
   retry(): void {
     this.retryRequest$.next(this.retryRequest$.value + 1);
@@ -127,5 +155,9 @@ export class OrdersPage {
     } finally {
       await event.target.complete();
     }
+  }
+
+  filterByStatus(value: unknown): void {
+    this.selectedStatus.set(ORDER_STATUSES.find((item) => item === value) ?? 'all');
   }
 }
