@@ -1,18 +1,20 @@
 # Evidencia de gestión · Fase 3
 
-Esta página reúne referencias verificables de GitHub para el trabajo relacionado con la Fase 3. Los estados de Jira deben contrastarse con el tablero real del equipo; las tablas de `Jira-y-sprints.md` son una guía y no demuestran por sí mismas el estado actual de las historias.
+Esta página reúne evidencia del Sprint 5 en Jira y referencias verificables de GitHub para el trabajo relacionado con la Fase 3. Los estados que siguen corresponden a las capturas compartidas por el equipo.
 
 ## Jira · Sprint 5
 
-**Pendiente de evidencia del tablero real.** El archivo disponible documenta los Sprints 3 y 4, pero no contiene capturas ni el estado real de las historias del Sprint 5. No se asignan estados ni responsables de Jira sin verificarlos.
+Tablero compartido por el equipo: [Jira · proyecto MER, board 2](https://mercadovecino.atlassian.net/jira/software/projects/MER/boards/2?filter=&groupBy=none). Las capturas muestran las historias hijas de la épica `MER-29`; el equipo confirmó que corresponden al Sprint 5.
 
-Tablero compartido por el equipo: [Jira · proyecto MER, board 2](https://mercadovecino.atlassian.net/jira/software/projects/MER/boards/2?filter=&groupBy=none). La URL requiere una sesión autenticada y no permite confirmar desde aquí las historias o sus estados.
+| Historia | Clave Jira | Estado en la captura | Persona asignada | Captura |
+| --- | --- | --- | --- | --- |
+| HU-13 · Aviso al cambiar el estado del pedido | `MER-31` | En revisión | Oliver Sánchez | [Ver captura](img/jira/hu-13-notificacion-estado.png) |
+| HU-14 · Interfaz fluida con animaciones | `MER-32` | Por hacer | Bryan Rodríguez | [Ver captura](img/jira/hu-14-interfaz-animaciones.png) |
+| HU-15 · Filtrar pedidos por estado | `MER-35` | En revisión | Joao Arafap Dominguez | [Ver captura](img/jira/hu-15-filtros.png) |
+| HU-16 · Estados de carga, vacío y error | `MER-33` | Por hacer | Enrique Lozano | [Ver captura](img/jira/hu-16-estados-carga-error.png) |
+| HU-17 · Documentación del Parcial 3 | `MER-34` | Por hacer | Sin asignar | [Ver captura](img/jira/hu-17-documentacion.png) |
 
-Para completar esta sección, adjuntar capturas legibles que muestren:
-
-1. El tablero del Sprint 5 y sus fechas/estado.
-2. Las historias de Fase 3, con clave, responsable y estado visibles.
-3. La actividad o historial de las historias relevantes, si se usará como evidencia de participación.
+Los estados corresponden al momento de las capturas. En particular, HU-16 aparece como **Por hacer** aunque su implementación ya se integró mediante el PR #26; el equipo debe actualizar Jira cuando corresponda según su flujo de revisión y aceptación.
 
 ## GitHub · Pull requests y commits
 
@@ -22,20 +24,21 @@ Para completar esta sección, adjuntar capturas legibles que muestren:
 | [#20 · Foto y animaciones](https://github.com/barc1023/MercadoVecino/pull/20) | Interfaz para foto, pull-to-refresh, skeletons y animación escalonada. | Merge commit [`adf4687`](https://github.com/barc1023/MercadoVecino/commit/adf4687f84c525cc7cafbfb2e589f40e0bac2386); check del PR y CI posterior al merge pasaron. | [PR #20](https://github.com/barc1023/MercadoVecino/pull/20) |
 | [#21 · Aviso al cambiar el estado](https://github.com/barc1023/MercadoVecino/pull/21) | Notificador local para avisar cuando cambia el estado del pedido. | Merge commit [`e9dcc08`](https://github.com/barc1023/MercadoVecino/commit/e9dcc088682e9997a8f7371f3cd420ed9bdf9560). | [PR #21](https://github.com/barc1023/MercadoVecino/pull/21) |
 | [#23 · Guía de permisos](https://github.com/barc1023/MercadoVecino/pull/23) | Documentación de permisos de cámara y notificaciones. | Merge commit [`19db0b2`](https://github.com/barc1023/MercadoVecino/commit/19db0b27323092f0ae5c8aa4f868a656bca4e29c); check del PR pasó. | [PR #23](https://github.com/barc1023/MercadoVecino/pull/23) |
+| [#26 · Estados de carga, vacío y error](https://github.com/barc1023/MercadoVecino/pull/26) | Estados explícitos para listas y detalle de pedidos, con mensajes y reintento; manual técnico y evidencia de gestión. | Merge commit [`2cf5221`](https://github.com/barc1023/MercadoVecino/commit/2cf52210919ebdc155e7d181a9dc9186cf66826a); check del PR y CI posterior al merge pasaron. | [PR #26](https://github.com/barc1023/MercadoVecino/pull/26) |
 
 ### Verificación de CI
 
 - En el PR #21, el check de pull request [run #44](https://github.com/barc1023/MercadoVecino/actions/runs/46565611058) pasó. Después del merge, el check de `main` [run #45](https://github.com/barc1023/MercadoVecino/actions/runs/46565782278) falló; no debe presentarse como una ejecución verde.
 - La integración de la foto/interfaz del PR #20 tuvo CI exitoso en `main`, [run #50](https://github.com/barc1023/MercadoVecino/actions/runs/47559155916).
-- La versión actual de `main` revisada para esta documentación (`33ebf04`) tiene CI exitoso en [run #52](https://github.com/barc1023/MercadoVecino/actions/runs/47561933545).
+- El PR #26 tuvo CI exitoso en el pull request, [run #55](https://github.com/barc1023/MercadoVecino/actions/runs/47589576460), y después del merge en `main`, [run #56](https://github.com/barc1023/MercadoVecino/actions/runs/47592619428).
+- El despliegue web posterior al merge del PR #26 también terminó correctamente en [run #22](https://github.com/barc1023/MercadoVecino/actions/runs/47592619440).
 
 La descripción del PR #20 indica que, al momento de abrirlo, la subida a Firebase Storage seguía pendiente de conectar. Por tanto, estos enlaces prueban la actividad de GitHub, pero no bastan para afirmar que todos los criterios funcionales de Fase 3 estén completos; eso debe confirmarse contra el código final y las pruebas.
 
 ## Capturas para adjuntar
 
-- [ ] Captura del Sprint 5 real en Jira.
-- [ ] Captura de las historias de Fase 3 con estados y responsables reales.
-- [ ] Captura o enlace visible del historial de PRs en GitHub.
-- [ ] Captura del CI exitoso que corresponda a la versión que se entregará.
+- [x] Capturas de las historias del Sprint 5 con claves, estados y asignaciones visibles.
+- [x] Enlaces a los PRs y commits de GitHub.
+- [x] Enlaces a CI exitoso para el PR #26 y al CI posterior al merge.
 
-No se incluye una captura ficticia: cuando se agregue, debe corresponder al tablero y a la versión real del proyecto.
+Las imágenes originales compartidas por el equipo se guardan en `docs/wiki/img/jira/` y se enlazan desde la tabla de Jira.
