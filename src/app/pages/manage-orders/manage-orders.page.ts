@@ -40,6 +40,7 @@ import { StaggerInDirective } from '../../core/stagger-in.directive';
 import { orderStatusLabel } from '../../models/order-status';
 import type { Order, OrderStatus } from '../../models/order.model';
 import { OrderService } from '../../services/order.service';
+import { OrderCardComponent } from '../../shared/order-card/order-card.component';
 
 type OrdersViewState =
   | { status: 'loading'; requestId: number }
@@ -70,6 +71,7 @@ type OrdersViewState =
     IonRefresherContent,
     IonSkeletonText,
     StaggerInDirective,
+    OrderCardComponent,
   ],
 })
 export class ManageOrdersPage {

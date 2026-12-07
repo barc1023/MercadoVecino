@@ -31,17 +31,11 @@
     }
   </ion-segment>
   @if (viewState$ | async; as state) { @switch (state.status) { @case ('loaded') { @if (state.orders.length) {
-  <ion-list inset="true">
+  <div class="order-cards">
     @for (order of state.orders; track order.id; let i = $index) {
-    <ion-item appStaggerIn [staggerIn]="i * 45" button detail="true" [routerLink]="['/orders', order.id]">
-      <ion-label>
-        <h2>{{ order.productName }}</h2>
-        <p>{{ order.quantity }} unidad(es) · {{ order.createdAt?.toDate() | date: 'd MMM, y · h:mm a' }}</p>
-      </ion-label>
-      <ion-badge slot="end" [color]="statusColor[order.status]">{{ statusLabel[order.status] }}</ion-badge>
-    </ion-item>
+    <app-order-card [order]="order" [link]="['/orders', order.id]" appStaggerIn [staggerIn]="i * 45"></app-order-card>
     }
-  </ion-list>
+  </div>
   } @else { @if (selectedStatus() !== 'all') {
   <div class="empty-state">
     <h2>No tienes pedidos en estado {{ selectedStatusLabel() }}</h2>

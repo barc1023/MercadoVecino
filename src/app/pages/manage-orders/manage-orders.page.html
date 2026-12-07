@@ -18,20 +18,16 @@
   </section>
 
   @if (ordersState$ | async; as state) { @switch (state.status) { @case ('loaded') { @if (state.orders.length) {
-  <ion-list inset="true">
+  <div class="order-cards">
     @for(order of state.orders; track order.id; let i = $index){
-
-    <ion-item appStaggerIn [staggerIn]="i * 45">
-      <ion-label>
-        <h2>{{ order.productName }} · {{ order.quantity }} u.</h2>
-        <p>{{ order.ownerName }} · {{ order.ownerEmail }}</p>
-        <p>{{ order.deliveryAddress }}</p>
-        @if (order.notes) {
-        <p>Nota: {{ order.notes }}</p>
-        }
-      </ion-label>
-
+    <app-order-card [order]="order" appStaggerIn [staggerIn]="i * 45">
+      <p>{{ order.ownerName }} · {{ order.ownerEmail }}</p>
+      <p>{{ order.deliveryAddress }}</p>
+      @if (order.notes) {
+      <p>Nota: {{ order.notes }}</p>
+      }
       <ion-select
+        side
         aria-label="Estado del pedido"
         interface="action-sheet"
         [value]="order.status"
@@ -44,10 +40,9 @@
         >
         }
       </ion-select>
-    </ion-item>
-
+    </app-order-card>
     }
-  </ion-list>
+  </div>
   } @else {
   <div class="empty-state">
     <h2>No hay pedidos todavía</h2>
