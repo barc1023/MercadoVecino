@@ -205,6 +205,27 @@ describe('orders: creacion', () => {
   it('no se puede crear un pedido con campos extra', async () => {
     await assertFails(setDoc(doc(dbAs(CLIENTE), 'orders', 'nuevo'), { ...newOrder(), price: 0 }));
   });
+
+  it('el pedido puede traer la foto como data URL JPEG', async () => {
+    const order = { ...newOrder(), imageUrl: 'data:image/jpeg;base64,/9j/4AAQSkZJRg==' };
+    await assertSucceeds(setDoc(doc(dbAs(CLIENTE), 'orders', 'nuevo'), order));
+  });
+
+  it('un imageUrl que no es data URL JPEG se rechaza', async () => {
+    const remota = { ...newOrder(), imageUrl: 'https://example.com/foto.jpg' };
+    const png = { ...newOrder(), imageUrl: 'data:image/png;base64,iVBORw0KGgo=' };
+    await assertFails(setDoc(doc(dbAs(CLIENTE), 'orders', 'nuevo'), remota));
+    await assertFails(setDoc(doc(dbAs(CLIENTE), 'orders', 'nuevo'), png));
+  });
+
+  it('un imageUrl que no es string se rechaza', async () => {
+    await assertFails(setDoc(doc(dbAs(CLIENTE), 'orders', 'nuevo'), { ...newOrder(), imageUrl: 42 }));
+  });
+
+  it('un imageUrl por encima del limite se rechaza', async () => {
+    const gigante = { ...newOrder(), imageUrl: `data:image/jpeg;base64,${'A'.repeat(400000)}` };
+    await assertFails(setDoc(doc(dbAs(CLIENTE), 'orders', 'nuevo'), gigante));
+  });
 });
 
 describe('users: perfiles', () => {
