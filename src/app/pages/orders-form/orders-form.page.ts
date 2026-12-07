@@ -20,6 +20,7 @@ import {
   ToastController,
 } from '@ionic/angular';
 
+import { compressImage } from '../../core/compress-image';
 import { userMessage } from '../../core/error-message';
 import { takePhoto } from '../../core/take-photo';
 import { AuthService } from '../../services/auth.service';
@@ -102,9 +103,10 @@ export class OrdersFormPage implements OnDestroy {
     try {
       const raw = this.form.getRawValue();
       // ion-input siempre entrega texto; el modelo espera la cantidad como número.
-      // La foto adjunta se sube con storage.service.ts (uploadImage) cuando ese
-      // servicio llegue; hasta entonces el pedido se crea sin imageUrl.
-      await this.orders.create({ ...raw, quantity: Number(raw.quantity) }, session);
+      // La foto se comprime a un JPEG en data URL y viaja dentro del documento
+      // del pedido (plan Spark, sin Cloud Storage). Si no comprime, no se crea.
+      const imageUrl = this.photo() ? await compressImage(this.photo()!.blob) : undefined;
+      await this.orders.create({ ...raw, quantity: Number(raw.quantity), imageUrl }, session);
       await this.router.navigateByUrl('/orders', { replaceUrl: true });
       await this.showMessage('Pedido creado correctamente.', 'success');
     } catch (error) {

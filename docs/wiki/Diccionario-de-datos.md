@@ -22,6 +22,7 @@ erDiagram
     string deliveryAddress
     string notes
     string status
+    string imageUrl
     timestamp createdAt
     timestamp updatedAt
   }
@@ -63,6 +64,7 @@ Pedidos de los clientes. El ID del documento lo genera Firestore (`addDoc`).
 | `ownerName` | string | Si | Tipo string | `create` | Copia de `fullName` del cliente, para que el comerciante vea el nombre sin leer `users`. |
 | `ownerEmail` | string | Si | Igual al correo del token | `create` | Copia del correo del cliente. |
 | `status` | string | Si | Al crearse: `pending`. Luego cambia segun el flujo de estados | `create`, `updateStatus`, `cancel` | Estado actual del pedido. |
+| `imageUrl` | string | No | Data URL `data:image/jpeg;base64,...` de maximo 400000 caracteres (~250 KB) | `create`, despues de `compressImage` | Foto del producto comprimida a JPEG (800 px max.) guardada dentro del documento. Si el pedido no lleva foto, el campo se omite. |
 | `createdAt` | timestamp | Si | Tipo timestamp | `create` (`serverTimestamp()`) | Fecha de creacion. Las listas se ordenan por este campo de forma descendente. |
 | `updatedAt` | timestamp | Si | Tipo timestamp; se renueva en cada cambio de estado | `create`, `updateStatus`, `cancel` | Fecha del ultimo cambio. |
 
@@ -95,5 +97,8 @@ Esta definido en [firestore.indexes.json](../../firestore.indexes.json). La cons
 | `quantity` | Obligatorio, de 1 a 99 | Entero de 1 a 99 |
 | `deliveryAddress` | Obligatorio, de 8 a 180 | De 8 a 180 |
 | `notes` | Maximo 300 | Maximo 300 |
+| `imageUrl` | Foto opcional (camara o galeria) | Opcional; si viene, data URL JPEG de maximo 400000 caracteres |
 
 **Observacion:** el formulario de registro no limita `fullName` a 80 caracteres, pero las reglas si. Si alguien escribe un nombre mas largo, la cuenta de Authentication se crea, la escritura del perfil se rechaza y `AuthService` cierra la sesion. La cuenta queda creada sin perfil y ese correo ya no se puede volver a registrar. Se corrige en el PR de la MER-3, que agrega `Validators.maxLength(80)` en `register.page.ts`.
+
+**La foto viaja dentro del documento, no en Cloud Storage.** El proyecto usa el plan Spark de Firebase, que no incluye Storage, asi que `compressImage` deja la foto como JPEG de ~250 KB y `imageUrl` la guarda como data URL en el mismo pedido. Si el proyecto migra a Blaze, `imageUrl` pasaria a guardar la URL de descarga de Storage.
