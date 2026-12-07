@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, inject, signal, type OnDestroy } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   IonBackButton,
   IonButton,
@@ -55,6 +55,7 @@ export class OrdersFormPage implements OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly orders = inject(OrderService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly toastController = inject(ToastController);
   readonly form = this.formBuilder.nonNullable.group({
     productName: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(80)]],
@@ -67,6 +68,15 @@ export class OrdersFormPage implements OnDestroy {
   readonly busy = signal(false);
   // Blob para subir después y previewUrl solo para mostrarla en pantalla.
   readonly photo = signal<{ blob: Blob; previewUrl: string } | null>(null);
+
+  constructor() {
+    // El catálogo llega con ?producto=…&unidad=… para prellenar el pedido.
+    const producto = this.route.snapshot.queryParamMap.get('producto');
+    if (producto) {
+      const unidad = this.route.snapshot.queryParamMap.get('unidad');
+      this.form.controls.productName.setValue(unidad ? `${producto} (${unidad})` : producto);
+    }
+  }
 
   async attachPhoto(): Promise<void> {
     const blob = await takePhoto(this.toastController);
