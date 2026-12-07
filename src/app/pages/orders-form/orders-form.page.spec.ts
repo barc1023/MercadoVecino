@@ -45,9 +45,8 @@ beforeEach(() => {
           width: 0,
           height: 0,
           getContext: () => ({ drawImage: vi.fn() }),
-          toBlob: (cb: (b: Blob | null) => void) =>
-            cb(new Blob([new Uint8Array(jpegSize)], { type: 'image/jpeg' })),
-        }) as unknown as HTMLCanvasElement
+          toBlob: (cb: (b: Blob | null) => void) => cb(new Blob([new Uint8Array(jpegSize)], { type: 'image/jpeg' })),
+        } as unknown as HTMLCanvasElement)
       : realCreateElement(tag),
   );
 });
