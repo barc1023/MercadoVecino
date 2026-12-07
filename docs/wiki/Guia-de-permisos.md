@@ -60,7 +60,7 @@ La app no declara el permiso `CAMERA` en `AndroidManifest.xml` ni guarda las fot
 | No se puede obtener la foto | No se pudo obtener la foto. Revisa el permiso de cámara y vuelve a intentar. |
 | No se puede leer la foto | No se pudo leer la foto. Intenta con otra. |
 
-**Limitación actual:** la foto solo se muestra en pantalla; todavía no se sube. Cloud Storage requiere el plan Blaze, que el equipo no va a activar.
+**Dónde se guarda la foto:** el proyecto está en el plan Spark, sin Cloud Storage, así que la foto se comprime a JPEG (máx. 800 px, ~250 KB) con `compressImage` y se guarda como data URL en el campo `imageUrl` del propio documento del pedido. Se muestra en el detalle del pedido.
 
 ## Pruebas
 

@@ -61,9 +61,9 @@ Todas las lecturas de pedidos son en tiempo real: devuelven un `Observable` alim
 
 | | |
 | --- | --- |
-| **Recibe** | `order: NewOrder` (`productName`, `quantity`, `deliveryAddress`, `notes`) y `session: AppSession` |
+| **Recibe** | `order: NewOrder` (`productName`, `quantity`, `deliveryAddress`, `notes`, `imageUrl?`) y `session: AppSession` |
 | **Devuelve** | `Promise<string>`, el ID del pedido nuevo |
-| **Llamada a Firestore** | `addDoc(orders, { ...order, ownerUid, ownerName, ownerEmail, status: 'pending', createdAt, updatedAt })`; los textos se guardan con `trim()` y las fechas con `serverTimestamp()` |
+| **Llamada a Firestore** | `addDoc(orders, { ...order, ownerUid, ownerName, ownerEmail, status: 'pending', createdAt, updatedAt })`; los textos se guardan con `trim()`, las fechas con `serverTimestamp()` y `imageUrl` se omite si viene vacio. La foto llega ya comprimida como data URL JPEG (`compressImage`, ~250 KB); no hay Cloud Storage porque el proyecto usa el plan Spark |
 | **Regla** | `orders` → `create`: `isOwner(ownerUid) && validNewOrder()` |
 | **Errores** | `permission-denied` si algun campo no cumple los limites o el correo no coincide con el del token |
 | **Usado en** | `OrdersFormPage` (`/orders/new`) |
@@ -156,4 +156,6 @@ No accede a Firebase. Guarda en Capacitor Preferences, con la clave `mercado-vec
 | `PROFILE_NOT_FOUND` | La cuenta no tiene un perfil configurado. Contacta al administrador. |
 | `ORDER_CANNOT_BE_CANCELLED` | Solo puedes cancelar pedidos que aun estan pendientes. |
 | `INVALID_STATUS_TRANSITION` | Ese cambio de estado no esta permitido. |
+| `IMAGE_TOO_LARGE` | La foto quedo muy pesada aun despues de comprimirla. Intenta con otra. |
+| `IMAGE_UNREADABLE` | No se pudo leer la foto. Intenta con otra. |
 | Cualquier otro | El mensaje por defecto de cada pantalla. |

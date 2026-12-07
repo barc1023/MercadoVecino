@@ -38,7 +38,7 @@ Desde las reglas, un comerciante tambien puede crear pedidos propios. La app no 
 | `isOwner(uid)` | Que haya sesion y que el UID de la sesion sea el indicado. Se usa para el perfil propio y para el `ownerUid` de los pedidos. |
 | `isMerchant()` | Que exista `users/{uid de la sesion}` y que su `role` sea `comerciante`. El rol se lee del documento en Firestore, no del dispositivo, asi que no se puede falsificar. |
 | `validNewProfile()` | Que el perfil nuevo tenga solo `fullName`, `email`, `role` y `createdAt`; que `fullName` tenga de 2 a 80 caracteres; que `email` sea igual al correo del token; que `role` sea `cliente` y que `createdAt` sea un timestamp. |
-| `validNewOrder()` | Que el pedido nuevo tenga solo los 10 campos del modelo, con sus tipos y limites (ver el [Diccionario de datos](Diccionario-de-datos.md)); que `ownerEmail` sea igual al correo del token y que `status` sea `pending`. |
+| `validNewOrder()` | Que el pedido nuevo tenga solo los campos del modelo, con sus tipos y limites (ver el [Diccionario de datos](Diccionario-de-datos.md)); que `ownerEmail` sea igual al correo del token; que `status` sea `pending` y que el `imageUrl` opcional sea una data URL JPEG (`data:image/jpeg;base64,...`) de maximo 400000 caracteres. |
 | `changesOnlyStatus()` | Que la actualizacion modifique solo `status` y `updatedAt`, y que `updatedAt` sea un timestamp. |
 | `merchantTransitionIsValid()` | Que el cambio sea uno de `pending → preparing`, `preparing → on_the_way` u `on_the_way → delivered`. |
 
@@ -118,7 +118,7 @@ En cada prueba se elige el tipo de simulacion y la ruta. En **Autenticacion** se
 
 | # | Simulacion | Ruta | Autenticacion | Datos del documento | Resultado esperado | Regla que decide |
 | --- | --- | --- | --- | --- | --- | --- |
-| O1 | create | `orders/prueba1` | `{UID_CLIENTE}`, email del cliente | Los 10 campos validos, con `ownerUid: {UID_CLIENTE}` y `status: "pending"` | ✅ Permitido | `validNewOrder` |
+| O1 | create | `orders/prueba1` | `{UID_CLIENTE}`, email del cliente | Los campos validos (sin `imageUrl` o con una data URL JPEG), con `ownerUid: {UID_CLIENTE}` y `status: "pending"` | ✅ Permitido | `validNewOrder` |
 | O2 | create | `orders/prueba2` | `{UID_CLIENTE}`, email del cliente | Igual que O1, pero con `ownerUid: {UID_COMERCIANTE}` | ❌ Denegado | `isOwner(ownerUid)` |
 | O3 | create | `orders/prueba3` | `{UID_CLIENTE}`, email del cliente | Igual que O1, pero con `status: "delivered"` | ❌ Denegado | `status == 'pending'` |
 | O4 | create | `orders/prueba4` | `{UID_CLIENTE}`, email del cliente | Igual que O1, pero con `quantity: 150` | ❌ Denegado | `quantity <= 99` |
@@ -161,6 +161,7 @@ La O10 se verifico con la prueba automatica "el comerciante avanza pending -> pr
 - **`ownerName` no se compara con el perfil.** Se valida que sea un string, pero no que sea igual a `users/{uid}.fullName`. El PR de la MER-3 agrega esa comparacion.
 - **Un comerciante ve todos los pedidos.** El modelo actual no tiene tiendas, asi que no se puede limitar cada comerciante a los suyos.
 - **Las reglas no validan el formato de `notes` ni de `productName`.** Solo validan su longitud.
+- **La foto viaja dentro del documento del pedido.** El proyecto esta en el plan Spark, sin Cloud Storage, asi que `imageUrl` es una data URL JPEG comprimida en el cliente. No hay `storage.rules` porque no se usa Storage.
 
 ## Indice requerido
 
