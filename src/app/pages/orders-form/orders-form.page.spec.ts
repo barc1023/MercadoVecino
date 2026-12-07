@@ -1,6 +1,6 @@
 import type { ComponentFixture } from '@angular/core/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ActivatedRoute, provideRouter } from '@angular/router';
 import { ToastController } from '@ionic/angular';
 
 import { AuthService } from '../../services/auth.service';
@@ -107,5 +107,32 @@ describe('OrdersFormPage', () => {
     expect(create).not.toHaveBeenCalled();
     expect(toastCreate).toHaveBeenCalledWith(expect.objectContaining({ color: 'danger' }));
     expect(component.busy()).toBe(false);
+  });
+});
+
+describe('OrdersFormPage con parámetros del catálogo', () => {
+  it('prellena el producto cuando llegan producto y unidad por la ruta', () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: AuthService, useValue: { activeSession: async () => session } },
+        { provide: OrderService, useValue: { create: vi.fn() } },
+        { provide: ToastController, useValue: { create: async () => ({ present: async () => undefined }) } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              queryParamMap: new Map([
+                ['producto', 'Leche'],
+                ['unidad', 'litro'],
+              ]),
+            },
+          },
+        },
+      ],
+    });
+
+    const f = TestBed.createComponent(OrdersFormPage);
+    expect(f.componentInstance.form.controls.productName.value).toBe('Leche (litro)');
   });
 });

@@ -8,28 +8,49 @@
 </ion-header>
 
 <ion-content class="ion-padding">
-  <section class="catalog-intro">
-    <h1>Catálogo</h1>
-    <p>Busca estos productos y añádelos en tu nuevo pedido.</p>
-  </section>
-  <ion-list inset="true">
-    <ion-item
-      ><ion-label
-        ><h2>Frutas y verduras</h2>
-        <p>Frescas, locales y de temporada.</p></ion-label
-      ></ion-item
-    >
-    <ion-item
-      ><ion-label
-        ><h2>Granos y abarrotes</h2>
-        <p>Todo lo esencial para tu despensa.</p></ion-label
-      ></ion-item
-    >
-    <ion-item
-      ><ion-label
-        ><h2>Bebidas y lácteos</h2>
-        <p>Opciones para cada día.</p></ion-label
-      ></ion-item
-    >
-  </ion-list>
+  <ion-searchbar
+    placeholder="Buscar producto"
+    aria-label="Buscar producto"
+    [debounce]="150"
+    (ionInput)="onSearch($event)"
+  ></ion-searchbar>
+
+  <ion-segment
+    class="status-filter"
+    scrollable="true"
+    aria-label="Filtrar por categoría"
+    [value]="selectedCategory()"
+    (ionChange)="filterByCategory($event.detail.value)"
+  >
+    <ion-segment-button value="all"><ion-label>Todos</ion-label></ion-segment-button>
+    @for (category of categories; track category.id) {
+    <ion-segment-button [value]="category.id"><ion-label>{{ category.label }}</ion-label></ion-segment-button>
+    }
+  </ion-segment>
+
+  <p class="result-count" aria-live="polite">{{ products().length }} productos</p>
+
+  @if (products().length) {
+  <div class="product-grid">
+    @for (product of products(); track product.id; let i = $index) {
+    <article class="product-card" appStaggerIn [staggerIn]="i * 45">
+      <div class="product-emoji" aria-hidden="true">{{ product.emoji }}</div>
+      <h2>{{ product.nombre }}</h2>
+      <p>{{ product.unidad }}</p>
+      <ion-button
+        size="small"
+        [routerLink]="['/orders/new']"
+        [queryParams]="{ producto: product.nombre, unidad: product.unidad }"
+        >Pedir</ion-button
+      >
+    </article>
+    }
+  </div>
+  } @else {
+  <div class="empty-state">
+    <h2>Sin resultados</h2>
+    <p>Prueba con otro nombre o categoría.</p>
+    <ion-button fill="outline" (click)="filterByCategory('all'); query.set('')">Limpiar filtros</ion-button>
+  </div>
+  }
 </ion-content>

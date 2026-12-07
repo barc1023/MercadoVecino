@@ -1,9 +1,8 @@
-import { AsyncPipe, CommonModule, DatePipe } from '@angular/common';
+import { AsyncPipe, CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import {
-  IonBadge,
   IonButton,
   IonButtons,
   IonContent,
@@ -40,13 +39,13 @@ import {
 } from 'rxjs';
 
 import { userMessage } from '../../core/error-message';
-import { orderStatusColor } from '../../core/order-status-color';
 import { StaggerInDirective } from '../../core/stagger-in.directive';
 import { orderStatusLabel } from '../../models/order-status';
 import type { Order, OrderStatus } from '../../models/order.model';
 import { ORDER_STATUSES } from '../../models/order.model';
 import { AuthService } from '../../services/auth.service';
 import { OrderService } from '../../services/order.service';
+import { OrderCardComponent } from '../../shared/order-card/order-card.component';
 
 type OrdersViewState =
   | { status: 'loading'; requestId: number }
@@ -61,7 +60,6 @@ type OrdersViewState =
   imports: [
     CommonModule,
     AsyncPipe,
-    DatePipe,
     RouterLink,
     IonHeader,
     IonToolbar,
@@ -73,7 +71,6 @@ type OrdersViewState =
     IonList,
     IonItem,
     IonLabel,
-    IonBadge,
     IonNote,
     IonRefresher,
     IonRefresherContent,
@@ -81,6 +78,7 @@ type OrdersViewState =
     IonSegmentButton,
     IonSkeletonText,
     StaggerInDirective,
+    OrderCardComponent,
   ],
 })
 export class OrdersPage {
@@ -112,7 +110,6 @@ export class OrdersPage {
   );
 
   readonly statusLabel = orderStatusLabel;
-  readonly statusColor = orderStatusColor;
   readonly skeletonRows = [1, 2, 3];
   readonly statuses = ORDER_STATUSES;
   // 'all' es la opcion "Todos"; cualquier otro valor es un estado de pedido.

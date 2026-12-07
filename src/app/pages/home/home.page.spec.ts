@@ -14,19 +14,22 @@ import { HomePage } from './home.page';
 
 describe('HomePage', () => {
   const cliente: AppSession = { uid: 'uid-1', fullName: 'Ana', email: 'ana@test.com', role: 'cliente' };
+  const comerciante: AppSession = { uid: 'uid-2', fullName: 'Luis', email: 'luis@test.com', role: 'comerciante' };
 
   let component: HomePage;
   let fixture: ComponentFixture<HomePage>;
   let router: Router;
   let session$: BehaviorSubject<AppSession | null>;
 
-  const clickButton = (text: string): void => {
-    const button = Array.from(fixture.nativeElement.querySelectorAll('ion-button') as NodeListOf<HTMLElement>).find(
-      (el) => el.textContent?.trim() === text,
+  const clickLink = (text: string): void => {
+    const link = Array.from(fixture.nativeElement.querySelectorAll('a[routerLink]') as NodeListOf<HTMLElement>).find(
+      (el) => el.textContent?.includes(text),
     );
-    expect(button, `botón "${text}"`).toBeTruthy();
-    button!.click();
+    expect(link, `enlace "${text}"`).toBeTruthy();
+    link!.click();
   };
+
+  const texts = (): string => fixture.nativeElement.textContent ?? '';
 
   beforeEach(async () => {
     session$ = new BehaviorSubject<AppSession | null>(cliente);
@@ -62,12 +65,26 @@ describe('HomePage', () => {
 
   it.each([
     ['Hacer un pedido', '/orders/new'],
-    ['Ver mis pedidos', '/orders'],
-  ])('el botón "%s" navega a %s', async (text, url) => {
-    clickButton(text);
+    ['Mis pedidos', '/orders'],
+    ['Catálogo', '/catalog'],
+  ])('el acceso "%s" navega a %s', async (text, url) => {
+    clickLink(text);
     await fixture.whenStable();
     fixture.detectChanges();
 
     expect(router.url).toBe(url);
+  });
+
+  it('el comerciante ve Gestionar pedidos y no Hacer un pedido', async () => {
+    session$.next(comerciante);
+    fixture.detectChanges();
+
+    expect(texts()).not.toContain('Hacer un pedido');
+
+    clickLink('Gestionar pedidos');
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(router.url).toBe('/manage-orders');
   });
 });
