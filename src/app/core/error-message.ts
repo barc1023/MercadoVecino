@@ -11,6 +11,8 @@ export function userMessage(error: unknown, fallback: string): string {
   if (message === 'PROFILE_NOT_FOUND') return 'La cuenta no tiene un perfil configurado. Contacta al administrador.';
   if (message === 'ORDER_CANNOT_BE_CANCELLED') return 'Solo puedes cancelar pedidos que aún están pendientes.';
   if (message === 'INVALID_STATUS_TRANSITION') return 'Ese cambio de estado no está permitido.';
+  if (message === 'IMAGE_TOO_LARGE') return 'La foto quedó muy pesada aun después de comprimirla. Intenta con otra.';
+  if (message === 'IMAGE_UNREADABLE') return 'No se pudo leer la foto. Intenta con otra.';
 
   return fallback;
 }

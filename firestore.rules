@@ -29,7 +29,7 @@ service cloud.firestore {
     function validNewOrder() {
       return request.resource.data.keys().hasOnly([
           'productName', 'quantity', 'deliveryAddress', 'notes', 'ownerUid',
-          'ownerName', 'ownerEmail', 'status', 'createdAt', 'updatedAt'
+          'ownerName', 'ownerEmail', 'status', 'imageUrl', 'createdAt', 'updatedAt'
         ])
         && request.resource.data.productName is string
         && request.resource.data.productName.size() >= 2
@@ -45,6 +45,10 @@ service cloud.firestore {
         && request.resource.data.ownerName == get(/databases/$(database)/documents/users/$(request.auth.uid)).data.fullName
         && request.resource.data.ownerEmail == request.auth.token.email
         && request.resource.data.status == 'pending'
+        && (!('imageUrl' in request.resource.data)
+          || (request.resource.data.imageUrl is string
+            && request.resource.data.imageUrl.size() <= 400000
+            && request.resource.data.imageUrl.matches('^data:image/jpeg;base64,.*')))
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
     }

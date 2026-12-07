@@ -15,7 +15,7 @@
       <ion-badge [color]="statusColor[order.status]">{{ statusLabel[order.status] }}</ion-badge>
     </div>
     @if (order.imageUrl) {
-    <ion-img class="order-photo" [src]="order.imageUrl" alt="Foto del pedido"></ion-img>
+    <img class="order-photo" [src]="order.imageUrl" [attr.alt]="'Foto del pedido: ' + order.productName" />
     } @else {
     <ion-note class="order-photo-empty">Sin imagen</ion-note>
     }
