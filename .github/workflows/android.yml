@@ -151,4 +151,4 @@ jobs:
           # "draft" mientras la ficha de Play Console se termina de configurar;
           # se cambia a "completed" cuando el track internal ya esté publicado.
           status: draft
-          mappingFile: android/app/build/outputs/mapping/release/mapping.txt
+          
